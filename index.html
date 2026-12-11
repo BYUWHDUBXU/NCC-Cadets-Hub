@@ -1,0 +1,1383 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Chanakya University | NCC Naval Wing Official Portal</title>
+
+  <!-- FontAwesome 6 Icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+
+  <!-- Official Naval Military Stylesheet -->
+  <link rel="icon" type="image/png" href="images/ncc-logo.png" />
+  <link rel="stylesheet" href="style.css" />
+  <script>
+    // Shows any JavaScript error as a red bar so problems are visible without opening DevTools
+    window.addEventListener("error", function (e) {
+      var bar = document.getElementById("js-error-bar");
+      if (!bar) {
+        bar = document.createElement("div");
+        bar.id = "js-error-bar";
+        bar.style.cssText = "background:#7f1d1d;color:#fff;padding:.5rem 1rem;font:600 13px/1.4 monospace;position:sticky;top:0;z-index:3000;";
+        document.addEventListener("DOMContentLoaded", function () { document.body.prepend(bar); });
+        if (document.body) document.body.prepend(bar);
+      }
+      bar.textContent = "JavaScript error: " + e.message + " (" + (e.filename || "").split("/").pop() + ":" + e.lineno + ")";
+    });
+  </script>
+</head>
+<body>
+
+  <!-- Main Site Header -->
+  <header class="site-header">
+    <div class="container">
+      <div class="nav-wrapper">
+        <div class="nav-left">
+          <!-- Menu button (3 lines) — opens the sidebar -->
+          <button class="btn-menu-toggle" id="mobile-toggle-btn" aria-label="Open menu" aria-expanded="false" aria-controls="app-sidebar">
+            <span class="menu-lines"><span></span><span></span><span></span></span>
+          </button>
+
+        <!-- Brand Crest -->
+        <a href="#home" class="brand" id="brand-link">
+          <div class="brand-crest"><img src="images/ncc-logo.png" alt="NCC emblem" /></div>
+          <div class="brand-text">
+            <h1>CHANAKYA UNIVERSITY</h1>
+            <span>NCC Naval Wing</span>
+          <div>
+            <span class="motto-tag"></i> Unity and Discipline (Ekta aur Anushasan)</span>
+          </div>
+          </div>
+        </a>
+
+        </div>
+
+        <!-- Header Actions & Authentication -->
+        <div class="header-actions">
+          
+          <!-- Dynamic Auth Container -->
+          <div id="auth-actions-container" style="display: flex; gap: 0.5rem; align-items: center;">
+            <a href="#login" class="btn btn-sm btn-outline"><i class="fa-solid fa-right-to-bracket"></i> Log In</a>
+            <a href="#signup" class="btn btn-sm btn-gold"><i class="fa-solid fa-user-plus"></i> Sign Up</a>
+          </div>
+
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- Sidebar menu (opens from the 3-line button in the header) -->
+  <div class="sidebar-overlay" id="sidebar-overlay"></div>
+  <aside class="app-sidebar" id="app-sidebar" aria-label="Main menu">
+    <div class="sidebar-head">
+      <span class="sidebar-title"><i class="fa-solid fa-anchor"></i> Menu</span>
+      <button class="sidebar-close" id="sidebar-close-btn" aria-label="Close menu">&times;</button>
+    </div>
+        <ul class="nav-menu" id="nav-menu">
+          <li><a href="#home" class="nav-link active" data-page="home"><i class="fa-solid fa-house"></i> Home</a></li>
+          <li><a href="#achievements" class="nav-link" data-page="achievements"><i class="fa-solid fa-trophy"></i> Achievements</a></li>
+          <li><a href="#cadets" class="nav-link" data-page="cadets"><i class="fa-solid fa-users"></i> Cadets</a></li>
+          <li><a href="#gallery" class="nav-link" data-page="gallery"><i class="fa-solid fa-images"></i> Gallery</a></li>
+          <li id="admin-nav-item" style="display: none;">
+            <a href="#admin" class="nav-link" data-page="admin"><i class="fa-solid fa-user-shield"></i> <span id="admin-nav-label">Admin Portal</span></a>
+          </li>
+        </ul>
+
+  </aside>
+
+  <!-- =========================================================================
+       PAGE 1: [HOME]
+       ========================================================================= -->
+  <main id="view-home" class="page-view">
+    <!-- Hero Section -->
+    <section class="hero-section">
+      <div class="hero-pattern-overlay"></div>
+      <div class="container">
+        <div class="hero-content">
+          <div class="hero-badge">
+            <i class="fa-solid fa-building-columns"></i> Chanakya University &bull; Naval Wing Sub-Unit
+          </div>
+          <h2 class="hero-title">
+            Chanakya University <span>National Cadet Corps — Naval Wing</span>
+          </h2>
+          <p class="hero-desc">
+            The CU NCC Naval Wing is a platform for developing leadership, discipline, teamwork, and essential life skills through naval training and shared experiences. From Naval Orientation and Seamanship to Semaphore and beyond, cadets learn, collaborate, and grow together.
+          </p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Key Metrics & Official Strength Counters -->
+    <section class="stats-banner">
+      <div class="container">
+        <div class="stats-grid stats-grid-auto">
+          <div class="stat-card" id="stat-card-myatt" style="border: 2px solid var(--gold-border); display: none;">
+            <div class="stat-icon emerald">
+              <i class="fa-solid fa-clipboard-user"></i>
+            </div>
+            <div class="stat-info">
+              <h3 id="stat-myatt-pct">—</h3>
+              <p>My Attendance</p>
+              <span class="stat-badge" id="stat-myatt-detail" style="background:#eff6ff; color:#1d4ed8;">No parades yet</span>
+            </div>
+          </div>
+
+          <div class="stat-card" id="stat-card-cadets">
+            <div class="stat-icon navy">
+              <i class="fa-solid fa-users"></i>
+            </div>
+            <div class="stat-info">
+              <h3 id="stat-cadets-count">120+</h3>
+              <p>Cadets Enrolled</p>
+              <span class="stat-badge"><i class="fa-solid fa-building-columns"></i> Chanakya University</span>
+            </div>
+          </div>
+
+          <div class="stat-card" id="stat-card-camps" style="display: none;">
+            <div class="stat-icon gold">
+              <i class="fa-solid fa-tents"></i>
+            </div>
+            <div class="stat-info">
+              <h3 id="stat-camps-count">38</h3>
+              <p>Camps Attended</p>
+              <span class="stat-badge"><i class="fa-solid fa-flag"></i> Your camps</span>
+            </div>
+          </div>
+
+          <div class="stat-card">
+            <div class="stat-icon cyan">
+              <i class="fa-solid fa-medal"></i>
+            </div>
+            <div class="stat-info">
+              <h3 id="stat-awards-count">54</h3>
+              <p>Awards &amp; Medals</p>
+              <span class="stat-badge"><i class="fa-solid fa-star"></i> Directorate Honours</span>
+            </div>
+          </div>
+
+          <div class="stat-card" id="stat-card-strength" style="border: 2px solid var(--gold-border); display: none;">
+            <div class="stat-icon emerald">
+              <i class="fa-solid fa-clipboard-check"></i>
+            </div>
+            <div class="stat-info">
+              <h3 id="stat-today-strength">0</h3>
+              <p>Total Strength Today</p>
+              <span class="stat-badge" style="background:#eff6ff; color:#1d4ed8;">
+                <i class="fa-solid fa-user-shield"></i> Marked by Officer Admin
+              </span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- About NCC: 4 Core Pillars -->
+    <section class="section-py" style="background: #ffffff;">
+      <div class="container">
+        <div class="section-header">
+          <span class="section-tag"><i class="fa-solid fa-shield"></i> Core Values</span>
+          <h2 class="section-title">About NCC — Chanakya University Naval Wing</h2>
+          <p class="section-subtitle">
+            Developing character, comradeship, secular outlook, and the spirit of adventure among Chanakya University students through four foundational pillars.
+          </p>
+        </div>
+
+        <div class="pillars-grid">
+          <!-- Discipline -->
+          <div class="pillar-card">
+            <div class="pillar-icon-box">
+              <i class="fa-solid fa-person-military-pointing"></i>
+            </div>
+            <h3>Discipline</h3>
+            <p>
+              Strict adherence to military timekeeping, ceremonial drill precision, impeccable turnout, and unyielding self-command both ashore and afloat.
+            </p>
+          </div>
+
+          <!-- Courage -->
+          <div class="pillar-card">
+            <div class="pillar-icon-box">
+              <i class="fa-solid fa-hand-fist"></i>
+            </div>
+            <h3>Courage</h3>
+            <p>
+              Braving open water challenges during whaler boat pulling, sailing regattas, and obstacle navigation with resolve and composure.
+            </p>
+          </div>
+
+          <!-- Service -->
+          <div class="pillar-card">
+            <div class="pillar-icon-box">
+              <i class="fa-solid fa-hands-holding-heart"></i>
+            </div>
+            <h3>Service</h3>
+            <p>
+              Dedicated community engagement through disaster relief mobilization, coastal clean-up initiatives, and civic leadership across campus and beyond.
+            </p>
+          </div>
+
+          <!-- Unity -->
+          <div class="pillar-card">
+            <div class="pillar-icon-box">
+              <i class="fa-solid fa-people-group"></i>
+            </div>
+            <h3>Unity</h3>
+            <p>
+              Binding Chanakya University cadets from diverse disciplines into one cohesive Naval Sub-Unit under the motto of Unity and Discipline.
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Our Journey (Timeline) -->
+    <section class="section-py" style="background: var(--bg-page);">
+      <div class="container">
+        <div class="section-header">
+          <span class="section-tag"><i class="fa-solid fa-route"></i> Heritage &amp; Milestones</span>
+          <h2 class="section-title">Our Journey</h2>
+          <p class="section-subtitle">Chronicle of the Chanakya University NCC Naval Wing Sub-Unit from establishment to national honours.</p>
+        </div>
+
+        <div class="timeline-wrapper" id="journey-timeline-container">
+          <div class="timeline-line"></div>
+          <!-- Populated dynamically via app.renderJourney() -->
+        </div>
+      </div>
+    </section>
+
+    <!-- Official Parade Attendance (Officer only): days present / absent / percentage per cadet -->
+    <section class="section-py" id="section-strength" style="background: #ffffff; display: none;">
+      <div class="container">
+        <div class="strength-box">
+          <div class="strength-header">
+            <div class="strength-title-group">
+              <h3>
+                <i class="fa-solid fa-clipboard-user" style="color: var(--gold-accent);"></i>
+                Official Parade Attendance
+              </h3>
+              <p style="color: #94a3b8; font-size: 0.9rem; margin-top: 0.25rem;">
+                Attendance of every cadet across all parades held so far. Marked by the Associate NCC Officer and authorised cadet leaders.
+              </p>
+            </div>
+            <div style="display: flex; gap: 0.75rem; align-items: center; flex-wrap: wrap;">
+              <span style="background: rgba(245, 158, 11, 0.15); color: var(--gold-accent); border: 1px solid var(--gold-border); padding: 0.35rem 0.85rem; border-radius: var(--radius-full); font-size: 0.82rem; font-weight: 700;">
+                <i class="fa-solid fa-calendar-check"></i> Parade Days: <span id="strength-parade-days">0</span>
+              </span>
+              <span style="background: rgba(16, 185, 129, 0.15); color: #34d399; border: 1px solid rgba(16, 185, 129, 0.4); padding: 0.35rem 0.85rem; border-radius: var(--radius-full); font-size: 0.82rem; font-weight: 700;">
+                <i class="fa-solid fa-user-check"></i> Present Today: <span id="strength-header-count">0</span>
+              </span>
+            </div>
+          </div>
+
+          <div class="custom-table-wrapper">
+            <table class="military-table">
+              <thead>
+                <tr>
+                  <th>#</th>
+                  <th>Regimental Number</th>
+                  <th>Cadet Name</th>
+                  <th>Days Present</th>
+                  <th>Days Absent</th>
+                  <th>Attendance %</th>
+                </tr>
+              </thead>
+              <tbody id="strength-table-body">
+                <!-- Populated dynamically -->
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- =========================================================================
+       PAGE 2: [ACHIEVEMENTS] (Sub-Unit Record, Camp & Award Filters)
+       ========================================================================= -->
+  <main id="view-achievements" class="page-view" style="display: none;">
+    <section class="section-py">
+      <div class="container">
+        <div class="section-header">
+          <span class="section-tag"><i class="fa-solid fa-trophy"></i> Chanakya University Honours</span>
+          <h2 class="section-title">Sub-Unit Achievements &amp; Records</h2>
+          <p class="section-subtitle">
+            Official record of Chanakya University Naval Wing cadets in National Camps, Directorate Competitions, and Best Cadet Honours.
+          </p>
+        </div>
+
+        <!-- Sub-Unit Record Overview Cards -->
+        <div class="stats-grid" style="margin-bottom: 2rem;">
+          <div class="stat-card">
+            <div class="stat-icon gold"><i class="fa-solid fa-medal"></i></div>
+            <div class="stat-info">
+              <h3 id="achieve-total-camps">0</h3>
+              <p>Camps Attended</p>
+            </div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-icon cyan"><i class="fa-solid fa-award"></i></div>
+            <div class="stat-info">
+              <h3 id="achieve-total-awards">0</h3>
+              <p>Awards &amp; Medals</p>
+            </div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-icon emerald"><i class="fa-solid fa-crown"></i></div>
+            <div class="stat-info">
+              <h3 id="achieve-total-bestcadet">0</h3>
+              <p>Best Cadet Award</p>
+            </div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-icon navy"><i class="fa-solid fa-ship"></i></div>
+            <div class="stat-info">
+              <h3 id="achieve-total-commissioned">0</h3>
+              <p>Alumni Commissioned</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Best Cadet Award Spotlight -->
+        <div style="background: linear-gradient(135deg, #0a2540 0%, #133966 100%); color: #fff; border-radius: var(--radius-lg); padding: 1.5rem 2rem; margin-bottom: 2rem; border-left: 5px solid var(--gold-accent); display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1rem;">
+          <div>
+            <span style="font-size: 0.75rem; font-weight: 800; text-transform: uppercase; color: var(--gold-accent); letter-spacing: 0.08em;">
+              <i class="fa-solid fa-crown"></i> Sub-Unit Record &bull; Best Cadet Award Roll of Honour
+            </span>
+            <h3 id="roll-of-honour-title" style="font-size: 1.3rem; margin-top: 0.25rem; color: #fff;"></h3>
+            <p id="roll-of-honour-detail" style="font-size: 0.85rem; color: #cbd5e1; margin-top: 0.25rem;"></p>
+          </div>
+          <button id="roll-of-honour-btn" onclick="app.filterByBestCadet()" class="btn btn-gold btn-sm">
+            <i class="fa-solid fa-trophy"></i> Show Best Cadet Recipients
+          </button>
+        </div>
+
+        <!-- Filter by Camps Attended & Awards -->
+        <div class="achieve-filter-card">
+          <h3 style="font-size: 1.15rem; color: var(--navy-deep); margin-bottom: 1rem;">
+            <i class="fa-solid fa-filter" style="color: var(--gold-primary);"></i> Filter Cadets by Camps Attended &amp; Awards
+          </h3>
+          <div class="filter-dropdown-row">
+            <div class="filter-dropdown-group">
+              <label for="filter-achieve-camp"><i class="fa-solid fa-tents"></i> Filter by Camps Attended:</label>
+              <select id="filter-achieve-camp" onchange="app.handleAchievementFilterChange()">
+                <option value="All">All Camps (Show all participating cadets)</option>
+              </select>
+            </div>
+
+            <div class="filter-dropdown-group">
+              <label for="filter-achieve-award"><i class="fa-solid fa-medal"></i> Filter by Awards &amp; Medals:</label>
+              <select id="filter-achieve-award" onchange="app.handleAchievementFilterChange()">
+                <option value="All">All Awards &amp; Medals</option>
+              </select>
+            </div>
+          </div>
+        </div>
+
+        <!-- Cadets Filter Result Display -->
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem;">
+          <h4 style="font-size: 1.1rem; color: var(--navy-deep);" id="achieve-results-title">
+            Showing Cadet Achievers
+          </h4>
+        </div>
+        <div class="achievers-grid" id="achievers-list-container">
+          <!-- Populated dynamically -->
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- =========================================================================
+       PAGE 3: [CADETS] (Directory & Search by Regimental No. or Name)
+       ========================================================================= -->
+  <main id="view-cadets" class="page-view" style="display: none;">
+    <section class="section-py">
+      <div class="container">
+        <div class="section-header">
+          <span class="section-tag"><i class="fa-solid fa-id-card"></i> Chanakya University Naval Cadre</span>
+          <h2 class="section-title">Cadets Directory</h2>
+          <p class="section-subtitle">
+            Search any Naval Wing cadet of Chanakya University by regimental number or name to view their camps, awards, and photographs.
+          </p>
+        </div>
+
+        <!-- Search & Filter Controls -->
+        <div class="filter-bar">
+          <div class="search-input-group">
+            <i class="fa-solid fa-magnifying-glass search-icon"></i>
+            <input
+              type="text"
+              id="cadet-search-input"
+              placeholder="Search by Cadet Name or Regimental No. (e.g. KA/23/SDN/108921)..."
+              oninput="app.handleCadetSearch()"
+            />
+          </div>
+
+          <div style="display: flex; gap: 0.5rem; flex-wrap: wrap;">
+            <button class="filter-btn active" data-cadet-div="All" onclick="app.setCadetDivisionFilter('All', this)">All Wings</button>
+            <button class="filter-btn" data-cadet-div="Senior Division (SD)" onclick="app.setCadetDivisionFilter('Senior Division (SD)', this)">Senior Div (SD)</button>
+            <button class="filter-btn" data-cadet-div="Senior Wing (SW)" onclick="app.setCadetDivisionFilter('Senior Wing (SW)', this)">Senior Wing (SW)</button>
+          </div>
+        </div>
+
+        <!-- Cadets Grid -->
+        <div class="cadets-grid" id="cadets-grid-container">
+          <!-- Populated dynamically -->
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- =========================================================================
+       PAGE 4: [GALLERY] (Camp Photos with Filter, Upload & Role-Based Delete)
+       ========================================================================= -->
+  <main id="view-gallery" class="page-view" style="display: none;">
+    <section class="section-py">
+      <div class="container">
+        <div class="section-header">
+          <span class="section-tag"><i class="fa-solid fa-camera-retro"></i> Official Visual Archive</span>
+          <h2 class="section-title">Camp Photo Gallery</h2>
+          <p class="section-subtitle">
+            Photographs uploaded by Chanakya University Naval Wing cadets. Cadets can delete their own uploaded photos; Officers (Admin) can manage or remove any photo.
+          </p>
+        </div>
+
+        <!-- Gallery Filter & Post Action -->
+        <div class="filter-bar" style="justify-content: space-between;">
+          <div style="display: flex; gap: 0.5rem; flex-wrap: wrap; align-items: center;">
+            <label style="font-size: 0.85rem; font-weight: 700; color: var(--navy-deep); margin-right: 0.5rem;">
+              <i class="fa-solid fa-filter"></i> Filter by Camp:
+            </label>
+            <select id="gallery-camp-filter" onchange="app.handleGalleryFilterChange()" style="padding: 0.45rem 0.85rem; border-radius: var(--radius-sm); border: 1px solid var(--border-subtle); outline: none;">
+              <option value="All">All Camps</option>
+            </select>
+          </div>
+
+          <button onclick="app.openPostPhotoModal()" class="btn btn-sm btn-gold">
+            <i class="fa-solid fa-cloud-arrow-up"></i> Post Camp Photo
+          </button>
+        </div>
+
+        <!-- Gallery Photos Grid -->
+        <div class="gallery-grid" id="gallery-grid-container">
+          <!-- Populated dynamically -->
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- =========================================================================
+       PAGE 5: [SIGN-UP] (Chanakya University Cadet Registration)
+       ========================================================================= -->
+  <main id="view-signup" class="page-view" style="display: none;">
+    <section class="section-py">
+      <div class="container">
+        <div class="auth-wrapper">
+          <div class="auth-header">
+            <div class="brand-crest" style="margin: 0 auto 1rem;"><img src="images/ncc-logo.png" alt="NCC emblem" /></div>
+            <h1>Chanakya University</h1>
+            <h2>NCC Cadet Sign-Up</h2>
+            <p>Register your Naval Wing profile on the Chanakya University Sub-Unit Portal.</p>
+          </div>
+
+          <form id="signup-form" onsubmit="app.handleSignupSubmit(event)">
+            <div class="form-group">
+              <label for="signup-name"><i class="fa-solid fa-user"></i> Cadet Full Name *</label>
+              <input type="text" id="signup-name" class="form-control" placeholder= "Cadet Full Name" required />
+            </div>
+
+            <div class="form-group">
+              <label for="signup-reg"><i class="fa-solid fa-id-badge"></i> Regimental Number *</label>
+              <input type="text" id="signup-reg" class="form-control" placeholder= "Regimental Number" required />
+              <small style="color: var(--text-muted); font-size: 0.75rem;">Official NCC Directorate regimental number.</small>
+            </div>
+
+            <div class="form-group">
+              <label for="signup-email"><i class="fa-solid fa-envelope"></i> Chanakya University Email *</label>
+              <input type="email" id="signup-email" class="form-control" placeholder="name@chanakyauniversity.edu.in" required />
+            </div>
+
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem;">
+              <div class="form-group">
+                <label for="signup-division">Division</label>
+                <select id="signup-division" class="form-control">
+                  <option value="Senior Division (SD)">Senior Division (SD)</option>
+                  <option value="Senior Wing (SW)">Senior Wing (SW)</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label for="signup-rank">Rank</label>
+                <select id="signup-rank" class="form-control">
+                  <option value="Cadet (Cdt)">Cadet (Cdt)</option>
+                  <option value="Leading Cadet (LCdt)">Leading Cadet (LCdt)</option>
+                  <option value="Petty Officer Cadet (PO Cdt)">Petty Officer Cadet (PO Cdt)</option>
+                  <option value="Cadet Captain (CC)">Cadet Captain (CC)</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label for="signup-institution"><i class="fa-solid fa-building-columns"></i> School / Department (Chanakya University)</label>
+              <input type="text" id="signup-institution" class="form-control" placeholder="e.g. School of Engineering, Chanakya University" />
+            </div>
+
+            <div class="form-group">
+              <label for="signup-password">
+                <i class="fa-solid fa-lock"></i> Password *
+                <span style="font-size: 0.75rem; font-weight: normal; color: var(--gold-primary); margin-left: 0.5rem;">
+                </span>
+              </label>
+              <div class="password-input-wrapper">
+                <input
+                  type="password"
+                  id="signup-password"
+                  class="form-control"
+                  placeholder="Create a password (min 6 characters)"
+                  required
+                />
+                <button
+                  type="button"
+                  class="btn-toggle-eye"
+                  onclick="app.togglePasswordVisibility('signup-password', this)"
+                  aria-label="Toggle password visibility"
+                  title="Show / hide password"
+                >
+                  <i class="fa-solid fa-eye"></i>
+                </button>
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label for="signup-confirm-password"><i class="fa-solid fa-lock"></i> Confirm Password *</label>
+              <div class="password-input-wrapper">
+                <input
+                  type="password"
+                  id="signup-confirm-password"
+                  class="form-control"
+                  placeholder="Re-enter password"
+                  required
+                />
+                <button
+                  type="button"
+                  class="btn-toggle-eye"
+                  onclick="app.togglePasswordVisibility('signup-confirm-password', this)"
+                  aria-label="Toggle password visibility"
+                  title="Show / hide password"
+                >
+                  <i class="fa-solid fa-eye"></i>
+                </button>
+              </div>
+            </div>
+
+            <div style="margin-bottom: 1.5rem; display: flex; align-items: center; gap: 0.5rem; font-size: 0.85rem; color: var(--text-muted);">
+              <input type="checkbox" id="signup-show-all-pass" onchange="app.toggleAllSignupPasswords(this.checked)" />
+              <label for="signup-show-all-pass" style="cursor: pointer; font-weight: 500;">
+                Show password while typing
+              </label>
+            </div>
+
+            <button type="submit" class="btn btn-primary" style="width: 100%;">
+              <i class="fa-solid fa-user-check"></i> Complete Registration
+            </button>
+          </form>
+
+          <div style="text-align: center; margin-top: 1.5rem; font-size: 0.85rem; color: var(--text-muted);">
+            Already registered? <a href="#login" style="color: var(--navy-accent); font-weight: 700;">Log in here</a>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- =========================================================================
+       PAGE 6: [LOG-IN] (Cadets & Pre-Registered Admin Officer)
+       ========================================================================= -->
+  <main id="view-login" class="page-view" style="display: none;">
+    <section class="section-py">
+      <div class="container">
+        <div class="auth-wrapper">
+          <div class="auth-header">
+            <div class="brand-crest" style="margin: 0 auto 1rem;"><img src="images/ncc-logo.png" alt="NCC emblem" /></div>
+            <h1>Chanakya University</h1>
+            <h2>NCC Cadet Log-In</h2>
+            <p>Official portal access for Naval Wing Cadets and Associate NCC Officer.</p>
+          </div>
+
+          <form id="login-form" onsubmit="app.handleLoginSubmit(event)">
+            <div class="form-group">
+              <label for="login-identifier">
+                <i class="fa-solid fa-user"></i> Cadet Name / Regimental No. / Email *
+              </label>
+              <input
+                type="text"
+                id="login-identifier"
+                class="form-control"
+                placeholder="Enter Cadet Name or Regimental Number"
+                required
+              />
+            </div>
+
+            <div class="form-group">
+              <label for="login-password">
+                <i class="fa-solid fa-lock"></i> Password *
+                <span style="font-size: 0.75rem; font-weight: normal; color: var(--gold-primary); margin-left: 0.5rem;">
+                </span>
+              </label>
+              <div class="password-input-wrapper">
+                <input
+                  type="password"
+                  id="login-password"
+                  class="form-control"
+                  placeholder="Enter your password"
+                  required
+                />
+                <button
+                  type="button"
+                  class="btn-toggle-eye"
+                  onclick="app.togglePasswordVisibility('login-password', this)"
+                  aria-label="Toggle password visibility"
+                  title="Show / hide password"
+                >
+                  <i class="fa-solid fa-eye"></i>
+                </button>
+              </div>
+            </div>
+
+            <div class="auth-help-row">
+              <div style="display: flex; align-items: center; gap: 0.4rem;">
+                <input type="checkbox" id="login-show-pass-check" onchange="app.toggleLoginPassCheckbox(this.checked)" />
+                <label for="login-show-pass-check" style="cursor: pointer; font-size: 0.85rem; font-weight: 500;">
+                  Show password
+                </label>
+              </div>
+              <a href="javascript:void(0)" onclick="app.openForgotPasswordModal()">Forgot Password?</a>
+            </div>
+
+            <button type="submit" class="btn btn-primary" style="width: 100%;">
+              <i class="fa-solid fa-right-to-bracket"></i> Sign In to Portal
+            </button>
+          </form>
+
+          <div style="text-align: center; margin-top: 1.25rem; font-size: 0.85rem; color: var(--text-muted);">
+            New Chanakya University Cadet? <a href="#signup" style="color: var(--navy-accent); font-weight: 700;">Register here</a>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- =========================================================================
+       PAGE 7: [ADMIN PORTAL] (Mark Attendance, Receive Report Photos, Activity Log)
+       ========================================================================= -->
+  <main id="view-admin" class="page-view" style="display: none;">
+    <section class="section-py">
+      <!-- Guard for non-admins -->
+      <div class="container" id="admin-auth-guard" style="display: none;">
+        <div class="auth-wrapper" style="text-align: center;">
+          <div class="brand-crest" style="margin: 0 auto 1rem;"><img src="images/ncc-logo.png" alt="NCC emblem" /></div>
+          <h2 style="color: var(--navy-deep); margin-bottom: 0.5rem;">Officer Admin Authorization Required</h2>
+          <p style="color: var(--text-muted); margin-bottom: 1.5rem;">
+            Sign in with the pre-registered Chanakya University Associate NCC Officer (Admin) account to mark attendance, review camp report photos, and oversee cadet activities.
+          </p>
+          <a href="#login" class="btn btn-primary"><i class="fa-solid fa-right-to-bracket"></i> Go to Sign-In</a>
+        </div>
+      </div>
+
+      <div class="container" id="admin-portal-content">
+        <!-- Admin Banner -->
+        <div id="admin-banner" style="background: var(--navy-deep); border-radius: var(--radius-lg); padding: 2rem; color: #ffffff; margin-bottom: 2.5rem; border-left: 6px solid var(--gold-accent);">
+          <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1rem;">
+            <div>
+              <span class="admin-badge-indicator"><i class="fa-solid fa-star"></i> Chanakya University &bull; Officer Commanding / ANO Portal</span>
+              <h2 style="font-size: 1.85rem; font-weight: 800; margin-top: 0.5rem;">
+                Sub-Unit Administration &amp; Attendance Register
+              </h2>
+              <p style="color: #94a3b8; font-size: 0.95rem;">
+                Mark official parade attendance, review photographed camp reports submitted by cadets, manage gallery photos, and inspect cadet activity logs.
+              </p>
+            </div>
+            <div style="display: flex; gap: 0.75rem; flex-wrap: wrap;">
+              <button onclick="app.exportStrengthCSV()" class="btn btn-gold btn-sm">
+                <i class="fa-solid fa-download"></i> Export Attendance CSV
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Leader banner (cadet leaders who may mark attendance) -->
+        <div id="leader-banner" style="display: none; background: var(--navy-deep); border-radius: var(--radius-lg); padding: 1.5rem 2rem; color: #ffffff; margin-bottom: 2rem; border-left: 6px solid var(--gold-accent);">
+          <span class="admin-badge-indicator"><i class="fa-solid fa-star"></i> Cadet Leader</span>
+          <h2 style="font-size: 1.6rem; font-weight: 800; margin-top: 0.5rem;">Mark Parade Attendance</h2>
+          <p style="color: #94a3b8; font-size: 0.95rem;">
+            As a Petty Officer Cadet / Cadet Captain / Senior Cadet Captain you may mark parade attendance for the sub-unit.
+          </p>
+        </div>
+
+        <!-- Section 1: Admin Attendance Marking Register (NO live self-marking) -->
+        <div id="admin-section-attendance" style="background: #ffffff; padding: 2rem; border-radius: var(--radius-lg); border: 1px solid var(--border-light); box-shadow: var(--shadow-sm); margin-bottom: 3rem;">
+          <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem; flex-wrap: wrap; gap: 1rem;">
+            <div>
+              <h3 style="font-size: 1.35rem; color: var(--navy-deep); font-weight: 800;">
+                <i class="fa-solid fa-clipboard-check" style="color: var(--emerald-green);"></i>
+                Mark Parade Attendance
+              </h3>
+              <p style="color: var(--text-muted); font-size: 0.85rem;">
+                Select date and mark each Chanakya University cadet Present or Absent. Updates "Total Strength Today" on the Home page immediately.
+              </p>
+            </div>
+            <div style="display: flex; gap: 0.65rem; align-items: center; flex-wrap: wrap;">
+              <input type="date" id="admin-attendance-date" class="form-control" style="width: auto; padding: 0.4rem 0.75rem;" onchange="app.renderAdminAttendanceRoster()" />
+              <button onclick="app.handleMarkAllPresent()" class="btn btn-sm btn-primary">
+                <i class="fa-solid fa-check-double"></i> Mark All Present
+              </button>
+              <button onclick="app.handleClearAttendance()" class="btn btn-sm btn-outline-dark">
+                <i class="fa-solid fa-eraser"></i> Clear Date
+              </button>
+            </div>
+          </div>
+
+          <div class="custom-table-wrapper" style="border: 1px solid var(--border-light);">
+            <table class="military-table" style="color: var(--text-main);">
+              <thead style="background: #f8fafc;">
+                <tr>
+                  <th style="color: var(--text-muted);">#</th>
+                  <th style="color: var(--text-muted);">Regimental Number</th>
+                  <th style="color: var(--text-muted);">Cadet Name</th>
+                  <th style="color: var(--text-muted);">Rank</th>
+                  <th style="color: var(--text-muted);">Division</th>
+                  <th style="color: var(--text-muted);">Current Status</th>
+                  <th style="color: var(--text-muted);">Mark Attendance</th>
+                </tr>
+              </thead>
+              <tbody id="admin-attendance-roster-body">
+                <!-- Populated dynamically -->
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- Section 1b: Cadet Management (year, ranks, commission, removal) -->
+        <div id="admin-section-cadets" style="background: #ffffff; padding: 2rem; border-radius: var(--radius-lg); border: 1px solid var(--border-light); box-shadow: var(--shadow-sm); margin-bottom: 3rem;">
+          <div style="margin-bottom: 1.5rem;">
+            <h3 style="font-size: 1.35rem; color: var(--navy-deep); font-weight: 800;">
+              <i class="fa-solid fa-users-gear" style="color: var(--navy-accent);"></i>
+              Cadet Management
+            </h3>
+            <p style="color: var(--text-muted); font-size: 0.85rem;">
+              Set each cadet's year in NCC (1st to 3rd year), update ranks, commission cadets who have completed NCC (login disabled, records kept), or remove a cadet.
+            </p>
+          </div>
+          <div class="custom-table-wrapper" style="border: 1px solid var(--border-light);">
+            <table class="military-table" style="color: var(--text-main);">
+              <thead style="background: #f8fafc;">
+                <tr>
+                  <th style="color: var(--text-muted);">#</th>
+                  <th style="color: var(--text-muted);">Regimental Number</th>
+                  <th style="color: var(--text-muted);">Cadet Name</th>
+                  <th style="color: var(--text-muted);">Division</th>
+                  <th style="color: var(--text-muted);">Year in NCC</th>
+                  <th style="color: var(--text-muted);">Rank</th>
+                  <th style="color: var(--text-muted);">Actions</th>
+                </tr>
+              </thead>
+              <tbody id="admin-cadet-management-body">
+                <!-- Populated dynamically -->
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- Section 1c: Achievement approvals -->
+        <div id="admin-section-achievements" style="margin-bottom: 3rem;">
+          <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.25rem; flex-wrap: wrap; gap: 1rem;">
+            <div>
+              <h3 style="font-size: 1.35rem; color: var(--navy-deep); font-weight: 800;">
+                <i class="fa-solid fa-trophy" style="color: var(--gold-primary);"></i>
+                Achievement Approvals
+                <span class="nav-badge-pill" id="ach-pending-count" style="display: none;">0</span>
+              </h3>
+              <p style="color: var(--text-muted); font-size: 0.85rem;">
+                Awards and camps added by cadets stay private until you approve them. Approved items join the cadet's public record and the Achievements filters.
+              </p>
+            </div>
+            <div style="display: flex; gap: 0.5rem; flex-wrap: wrap;">
+              <button class="filter-btn active" data-ach-filter="Pending Review" onclick="app.filterAdminAchievements('Pending Review', this)">Pending Review</button>
+              <button class="filter-btn" data-ach-filter="Approved" onclick="app.filterAdminAchievements('Approved', this)">Approved</button>
+              <button class="filter-btn" data-ach-filter="Rejected" onclick="app.filterAdminAchievements('Rejected', this)">Rejected</button>
+              <button class="filter-btn" data-ach-filter="All" onclick="app.filterAdminAchievements('All', this)">All</button>
+            </div>
+          </div>
+          <div class="reports-list" id="admin-achievements-container">
+            <!-- Populated dynamically -->
+          </div>
+        </div>
+
+        <!-- Section 1d: Name / Regimental No. change requests -->
+        <div id="admin-section-changes" style="background: #ffffff; padding: 2rem; border-radius: var(--radius-lg); border: 1px solid var(--border-light); box-shadow: var(--shadow-sm); margin-bottom: 3rem;">
+          <div style="margin-bottom: 1.5rem;">
+            <h3 style="font-size: 1.35rem; color: var(--navy-deep); font-weight: 800;">
+              <i class="fa-solid fa-id-card-clip" style="color: var(--navy-accent);"></i>
+              Name &amp; Regimental Number Change Requests
+              <span class="nav-badge-pill" id="change-pending-count" style="display: none;">0</span>
+            </h3>
+            <p style="color: var(--text-muted); font-size: 0.85rem;">
+              Cadets need your approval to change their Full Name or Regimental Number. Approving updates every record (attendance, reports, photos, logs).
+            </p>
+          </div>
+          <div class="custom-table-wrapper" style="border: 1px solid var(--border-light);">
+            <table class="military-table change-requests-table" style="color: var(--text-main);">
+              <thead style="background: #f8fafc;">
+                <tr>
+                  <th style="color: var(--text-muted);">Date</th>
+                  <th style="color: var(--text-muted);">Cadet</th>
+                  <th style="color: var(--text-muted);">Field</th>
+                  <th style="color: var(--text-muted);">Current</th>
+                  <th style="color: var(--text-muted);">Requested</th>
+                  <th style="color: var(--text-muted);">Status</th>
+                  <th style="color: var(--text-muted);">Decision</th>
+                </tr>
+              </thead>
+              <tbody id="admin-change-requests-body">
+                <!-- Populated dynamically -->
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- Section 2: Camp Report Photos Received from Cadets -->
+        <div id="admin-section-reports" style="margin-bottom: 3rem;">
+          <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.25rem; flex-wrap: wrap; gap: 1rem;">
+            <div>
+              <h3 style="font-size: 1.35rem; color: var(--navy-deep); font-weight: 800;">
+                <i class="fa-solid fa-file-image" style="color: var(--navy-accent);"></i>
+                Camp Report Photos Received from Cadets
+              </h3>
+              <p style="color: var(--text-muted); font-size: 0.85rem;">
+                Inspect photographs of signed pre-camp and post-camp reports submitted by cadets. Click any report photo to view full size.
+              </p>
+            </div>
+            <div style="display: flex; gap: 0.5rem;">
+              <button class="filter-btn active" data-report-filter="All" onclick="app.filterAdminReports('All', this)">All</button>
+              <button class="filter-btn" data-report-filter="Pending Review" onclick="app.filterAdminReports('Pending Review', this)">Pending Review</button>
+              <button class="filter-btn" data-report-filter="Approved" onclick="app.filterAdminReports('Approved', this)">Approved</button>
+            </div>
+          </div>
+
+          <div class="reports-list" id="admin-reports-container">
+            <!-- Populated dynamically -->
+          </div>
+        </div>
+
+        <!-- Section 3: All Activities Done by Cadets -->
+        <div id="admin-section-logs" style="background: #ffffff; padding: 2rem; border-radius: var(--radius-lg); border: 1px solid var(--border-light); box-shadow: var(--shadow-sm);">
+          <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.25rem; flex-wrap: wrap; gap: 1rem;">
+            <div>
+              <h3 style="font-size: 1.35rem; color: var(--navy-deep); font-weight: 800;">
+                <i class="fa-solid fa-list-check" style="color: var(--gold-primary);"></i>
+                All Cadet Activities &amp; Audit Log
+              </h3>
+              <p style="color: var(--text-muted); font-size: 0.85rem;">
+                Complete sub-unit record of report photo submissions, gallery uploads/deletions, attendance records, and enrolments.
+              </p>
+            </div>
+            <div style="display: flex; gap: 0.5rem; flex-wrap: wrap;">
+              <button class="filter-btn active" data-actlog-filter="All" onclick="app.filterAdminActivityLogs('All', this)">All</button>
+              <button class="filter-btn" data-actlog-filter="Report Photo Submitted" onclick="app.filterAdminActivityLogs('Report Photo Submitted', this)">Report Photos</button>
+              <button class="filter-btn" data-actlog-filter="Photo Uploaded" onclick="app.filterAdminActivityLogs('Photo Uploaded', this)">Gallery Uploads</button>
+              <button class="filter-btn" data-actlog-filter="Attendance Marked" onclick="app.filterAdminActivityLogs('Attendance Marked', this)">Attendance</button>
+            </div>
+          </div>
+
+          <div class="custom-table-wrapper" style="border: 1px solid var(--border-light);">
+            <table class="military-table" style="color: var(--text-main);">
+              <thead style="background: #f8fafc;">
+                <tr>
+                  <th style="color: var(--text-muted);">Date &amp; Time</th>
+                  <th style="color: var(--text-muted);">Regimental No.</th>
+                  <th style="color: var(--text-muted);">Cadet Name</th>
+                  <th style="color: var(--text-muted);">Action Type</th>
+                  <th style="color: var(--text-muted);">Details</th>
+                </tr>
+              </thead>
+              <tbody id="admin-activity-logs-body">
+                <!-- Populated dynamically -->
+              </tbody>
+            </table>
+          </div>
+          <div id="admin-logs-footer" style="display: flex; justify-content: space-between; align-items: center; gap: 1rem; flex-wrap: wrap; margin-top: 1rem;"></div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- =========================================================================
+       PAGE 8: [MY PROFILE] (Cadet / Officer edits own details)
+       ========================================================================= -->
+  <main id="view-profile" class="page-view" style="display: none;">
+    <section class="section-py">
+      <div class="container">
+        <div class="section-header">
+          <span class="section-tag"><i class="fa-solid fa-id-badge"></i> My Account</span>
+          <h2 class="section-title">My Profile</h2>
+          <p class="section-subtitle">Update your details and profile photo. Changing your Full Name or Regimental Number needs the Officer's approval; your Rank is assigned by the Officer.</p>
+        </div>
+
+        <div class="profile-layout">
+          <aside class="profile-card profile-side">
+            <img id="prof-avatar-img" class="profile-avatar-big" src="" alt="Profile photo" />
+            <label for="prof-avatar-file" class="btn btn-sm btn-gold" style="cursor: pointer;">
+              <i class="fa-solid fa-camera"></i> Change Photo
+            </label>
+            <input type="file" id="prof-avatar-file" accept="image/*" style="display: none;" onchange="app.handleProfileAvatarSelect(event)" />
+            <h3 id="prof-side-name" style="margin-top: 1rem;"></h3>
+            <div class="profile-reg" id="prof-side-reg"></div>
+            <div class="profile-meta">
+              <div><strong>Rank</strong><span id="prof-side-rank"></span></div>
+              <div><strong>Division</strong><span id="prof-side-division"></span></div>
+            </div>
+            <button type="button" class="btn btn-outline-dark" onclick="app.handleLogout()" style="width: 100%; margin-top: 1.25rem;">
+              <i class="fa-solid fa-arrow-right-from-bracket"></i> Sign Out
+            </button>
+          </aside>
+
+          <div>
+            <form class="profile-card" id="profile-form" onsubmit="app.handleProfileSubmit(event)">
+              <h3 class="profile-section-title"><i class="fa-solid fa-user-pen" style="color: var(--gold-primary);"></i> Edit Details</h3>
+
+              <div class="profile-grid-2">
+                <div class="form-group">
+                  <label for="prof-name"><i class="fa-solid fa-user"></i> Full Name</label>
+                  <div style="display: flex; gap: 0.5rem;">
+                    <input type="text" id="prof-name" class="form-control" disabled />
+                    <button type="button" class="btn btn-sm btn-outline-dark" id="prof-name-req-btn" onclick="app.openChangeRequestModal('name')" style="white-space: nowrap;"><i class="fa-solid fa-pen"></i> Request</button>
+                  </div>
+                  <small id="prof-name-pending" style="display: none; color: #b45309; font-weight: 600;"></small>
+                </div>
+                <div class="form-group">
+                  <label for="prof-reg"><i class="fa-solid fa-id-badge"></i> Regimental Number</label>
+                  <div style="display: flex; gap: 0.5rem;">
+                    <input type="text" id="prof-reg" class="form-control" disabled />
+                    <button type="button" class="btn btn-sm btn-outline-dark" id="prof-reg-req-btn" onclick="app.openChangeRequestModal('regimental_no')" style="white-space: nowrap;"><i class="fa-solid fa-pen"></i> Request</button>
+                  </div>
+                  <small id="prof-reg-pending" style="display: none; color: #b45309; font-weight: 600;"></small>
+                </div>
+                <div class="form-group">
+                  <label for="prof-email"><i class="fa-solid fa-envelope"></i> Email *</label>
+                  <input type="email" id="prof-email" class="form-control" required />
+                </div>
+                <div class="form-group">
+                  <label for="prof-phone"><i class="fa-solid fa-phone"></i> Phone No.</label>
+                  <input type="tel" id="prof-phone" class="form-control" placeholder="+91 98765 43210" />
+                </div>
+                <div class="form-group">
+                  <label for="prof-institution"><i class="fa-solid fa-building-columns"></i> School / Department</label>
+                  <input type="text" id="prof-institution" class="form-control" />
+                </div>
+                <div class="form-group">
+                  <label for="prof-division"><i class="fa-solid fa-anchor"></i> Division</label>
+                  <select id="prof-division" class="form-control">
+                    <option value="Senior Division (SD)">Senior Division (SD)</option>
+                    <option value="Senior Wing (SW)">Senior Wing (SW)</option>
+                  </select>
+                </div>
+                <div class="form-group">
+                  <label for="prof-blood"><i class="fa-solid fa-droplet"></i> Blood Group</label>
+                  <select id="prof-blood" class="form-control">
+                    <option value="">Not set</option>
+                    <option>A+</option><option>A-</option><option>B+</option><option>B-</option>
+                    <option>AB+</option><option>AB-</option><option>O+</option><option>O-</option>
+                  </select>
+                </div>
+              </div>
+
+              <div class="form-group">
+                <label for="prof-bio"><i class="fa-solid fa-quote-left"></i> Bio</label>
+                <textarea id="prof-bio" class="form-control" rows="3" maxlength="300"></textarea>
+              </div>
+
+              <button type="submit" class="btn btn-primary"><i class="fa-solid fa-floppy-disk"></i> Save Changes</button>
+            </form>
+
+            <form class="profile-card" id="password-form" onsubmit="app.handlePasswordChange(event)">
+              <h3 class="profile-section-title"><i class="fa-solid fa-lock" style="color: var(--gold-primary);"></i> Change Password</h3>
+              <div class="profile-grid-2">
+                <div class="form-group">
+                  <label for="prof-cur-pass">Current Password</label>
+                  <input type="password" id="prof-cur-pass" class="form-control" autocomplete="current-password" required />
+                </div>
+                <div></div>
+                <div class="form-group">
+                  <label for="prof-new-pass">New Password</label>
+                  <input type="password" id="prof-new-pass" class="form-control" autocomplete="new-password" required />
+                </div>
+                <div class="form-group">
+                  <label for="prof-new-pass2">Confirm New Password</label>
+                  <input type="password" id="prof-new-pass2" class="form-control" autocomplete="new-password" required />
+                </div>
+              </div>
+              <button type="submit" class="btn btn-outline-dark"><i class="fa-solid fa-key"></i> Update Password</button>
+            </form>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- =========================================================================
+       MODALS
+       ========================================================================= -->
+
+  <!-- Modal 1: Cadet Profile Dossier Modal -->
+  <div class="modal-overlay" id="modal-cadet-profile">
+    <div class="modal-container">
+      <div class="modal-header">
+        <h3 id="modal-cadet-title"><i class="fa-solid fa-address-card"></i> Cadet Service Dossier</h3>
+        <button class="modal-close-btn" onclick="app.closeModal('modal-cadet-profile')">&times;</button>
+      </div>
+      <div class="modal-body" id="modal-cadet-body">
+        <!-- Rendered dynamically -->
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal 2: Submit Photo of Camp Report Modal (Photo ONLY — NO descriptive report) -->
+  <div class="modal-overlay" id="modal-submit-report">
+    <div class="modal-container">
+      <div class="modal-header">
+        <h3 id="modal-submit-report-title"><i class="fa-solid fa-file-arrow-up"></i> Submit Camp Report (Photo / File)</h3>
+        <button class="modal-close-btn" onclick="app.closeModal('modal-submit-report')">&times;</button>
+      </div>
+      <div class="modal-body">
+        <p style="font-size: 0.85rem; color: var(--text-muted); margin-bottom: 1.25rem;">
+          Upload a clear photograph or a file (PDF / Word) of your signed camp report sheet for verification by the Chanakya University Associate NCC Officer.
+        </p>
+        <form id="report-submission-form" onsubmit="app.handleReportFormSubmit(event)">
+          <input type="hidden" id="report-resubmit-id" value="" />
+          <div class="form-group">
+            <label for="report-camp-select"><i class="fa-solid fa-tents"></i> Camp Name (Current or Any Past Camp) *</label>
+            <select id="report-camp-select" class="form-control" onchange="app.toggleCustomCampInput('report-camp-select', 'report-custom-camp-wrap')" required>
+            </select>
+          </div>
+
+          <div class="form-group" id="report-custom-camp-wrap" style="display: none;">
+            <label for="report-custom-camp"><i class="fa-solid fa-pen"></i> Enter Camp Name *</label>
+            <input type="text" id="report-custom-camp" class="form-control" placeholder="e.g. Ek Bharat Shreshtha Bharat (EBSB) Camp 2024" />
+          </div>
+
+          <div class="form-group">
+            <label for="report-type-select"><i class="fa-solid fa-tag"></i> Report Type *</label>
+            <select id="report-type-select" class="form-control" required>
+              <option value="Pre-Camp Report">Pre-Camp Report Photo</option>
+              <option value="Post-Camp Report" selected>Post-Camp Report Photo</option>
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label for="report-photo-file"><i class="fa-solid fa-file-image"></i> Upload Photo of Report Sheet</label>
+            <input type="file" id="report-photo-file" accept="image/*" class="form-control" onchange="app.handleReportImageFileSelect(event)" />
+            <div id="report-photo-preview-box" style="margin-top: 0.75rem; display: none;">
+              <img id="report-photo-preview-img" src="" alt="Report Photo Preview" style="max-height: 240px; width: 100%; object-fit: contain; background: #f8fafc; border: 1px solid var(--border-light); border-radius: var(--radius-md);" />
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label for="report-doc-file"><i class="fa-solid fa-file-pdf"></i> Or Attach Report File (PDF / Word, max 10 MB)</label>
+            <input type="file" id="report-doc-file" accept=".pdf,.doc,.docx,application/pdf,application/msword,application/vnd.openxmlformats-officedocument.wordprocessingml.document" class="form-control" onchange="app.handleReportDocFileSelect(event)" />
+            <div id="report-doc-preview" style="display: none; margin-top: 0.5rem; font-size: 0.85rem; font-weight: 600; color: #15803d;"></div>
+          </div>
+
+          <div class="form-group">
+            <label for="report-photo-url"><i class="fa-solid fa-link"></i> Or Report Photo URL (if not uploading file)</label>
+            <input type="url" id="report-photo-url" class="form-control" placeholder="https://..." oninput="app.handleReportImageUrlInput(this.value)" />
+          </div>
+
+          <button type="submit" class="btn btn-primary" style="width: 100%;">
+            <i class="fa-solid fa-paper-plane"></i> Submit Report Photo to Officer Admin
+          </button>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal 3: Post Camp Photo Modal -->
+  <div class="modal-overlay" id="modal-post-photo">
+    <div class="modal-container">
+      <div class="modal-header">
+        <h3><i class="fa-solid fa-camera"></i> Post Camp Photo</h3>
+        <button class="modal-close-btn" onclick="app.closeModal('modal-post-photo')">&times;</button>
+      </div>
+      <div class="modal-body">
+        <form id="post-photo-form" onsubmit="app.handlePostPhotoSubmit(event)">
+          <div class="form-group">
+            <label for="photo-camp-select"><i class="fa-solid fa-tents"></i> Name of Camp *</label>
+            <select id="photo-camp-select" class="form-control" onchange="app.toggleCustomCampInput('photo-camp-select', 'photo-custom-camp-wrap')" required>
+            </select>
+          </div>
+
+          <div class="form-group" id="photo-custom-camp-wrap" style="display: none;">
+            <label for="photo-custom-camp"><i class="fa-solid fa-pen"></i> Enter Custom Camp Name *</label>
+            <input type="text" id="photo-custom-camp" class="form-control" placeholder="e.g. Annual Yachting Regatta 2025" />
+          </div>
+
+          <div class="form-group">
+            <label for="photo-title"><i class="fa-solid fa-heading"></i> Photo Title *</label>
+            <input type="text" id="photo-title" class="form-control" placeholder="e.g. Sailing across Chilka Lake at Sunrise" required />
+          </div>
+
+          <div class="form-group">
+            <label for="photo-file"><i class="fa-solid fa-file-image"></i> Select Image File</label>
+            <input type="file" id="photo-file" accept="image/*" class="form-control" onchange="app.handleImageFileSelect(event)" />
+            <div id="photo-preview-box" style="margin-top: 0.75rem; display: none;">
+              <img id="photo-preview-img" src="" alt="Preview" style="max-height: 180px; width: 100%; object-fit: cover; border-radius: var(--radius-md);" />
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label for="photo-url"><i class="fa-solid fa-link"></i> Or Image Web URL</label>
+            <input type="url" id="photo-url" class="form-control" placeholder="https://..." oninput="app.handleImageUrlInput(this.value)" />
+          </div>
+
+          <div class="form-group">
+            <label for="photo-caption"><i class="fa-solid fa-quote-left"></i> Caption</label>
+            <textarea id="photo-caption" class="form-control" rows="2" placeholder="Brief caption for the camp photograph..."></textarea>
+          </div>
+
+          <div class="form-group">
+            <label for="photo-tags"><i class="fa-solid fa-tags"></i> Tagged Cadets</label>
+            <input type="text" id="photo-tags" class="form-control" placeholder="e.g. Cdt. Capt. Aryan Sharma, Cdt. Ananya Deshmukh" />
+          </div>
+
+          <button type="submit" class="btn btn-gold" style="width: 100%;">
+            <i class="fa-solid fa-cloud-arrow-up"></i> Publish Photo to Gallery
+          </button>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal: Add Achievement (needs Officer approval) -->
+  <div class="modal-overlay" id="modal-add-achievement">
+    <div class="modal-container">
+      <div class="modal-header">
+        <h3><i class="fa-solid fa-trophy"></i> Add Achievement</h3>
+        <button class="modal-close-btn" onclick="app.closeModal('modal-add-achievement')">&times;</button>
+      </div>
+      <div class="modal-body">
+        <p style="font-size: 0.85rem; color: var(--text-muted); margin-bottom: 1.25rem;">
+          Your achievement is sent to the Associate NCC Officer. It becomes public (on your profile, the Achievements page and its filters) only after approval.
+        </p>
+        <form id="achievement-form" onsubmit="app.handleAchievementSubmit(event)">
+          <div class="form-group">
+            <label for="ach-kind"><i class="fa-solid fa-tag"></i> Type *</label>
+            <select id="ach-kind" class="form-control" onchange="app.toggleAchievementKind()">
+              <option value="Award">Award / Medal</option>
+              <option value="Camp">Camp Attended</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="ach-title" id="ach-title-label"><i class="fa-solid fa-medal"></i> Award / Medal Name *</label>
+            <input type="text" id="ach-title" class="form-control" list="ach-title-list" maxlength="200" required placeholder="e.g. Governor's Gold Medal for Best Cadet" />
+            <datalist id="ach-title-list"></datalist>
+          </div>
+          <div class="form-group">
+            <label for="ach-date"><i class="fa-solid fa-calendar"></i> Date (optional)</label>
+            <input type="date" id="ach-date" class="form-control" />
+          </div>
+          <div class="form-group">
+            <label for="ach-desc"><i class="fa-solid fa-quote-left"></i> Details (optional)</label>
+            <textarea id="ach-desc" class="form-control" rows="2" maxlength="500" placeholder="Where / when / what you achieved"></textarea>
+          </div>
+          <div class="form-group">
+            <label for="ach-proof-file"><i class="fa-solid fa-file-image"></i> Proof photo (certificate / medal, optional)</label>
+            <input type="file" id="ach-proof-file" accept="image/*" class="form-control" onchange="app.handleAchievementFileSelect(event)" />
+            <div id="ach-proof-preview-box" style="margin-top: 0.75rem; display: none;">
+              <img id="ach-proof-preview-img" src="" alt="Proof preview" style="max-height: 180px; width: 100%; object-fit: contain; background: #f8fafc; border: 1px solid var(--border-light); border-radius: var(--radius-md);" />
+            </div>
+          </div>
+          <button type="submit" class="btn btn-gold" style="width: 100%;">
+            <i class="fa-solid fa-paper-plane"></i> Submit for Approval
+          </button>
+        </form>
+
+        <h4 style="margin: 1.75rem 0 0.75rem; color: var(--navy-deep);"><i class="fa-solid fa-list-check"></i> My Submissions</h4>
+        <div id="my-achievements-list"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal: Request Name / Regimental Number change -->
+  <div class="modal-overlay" id="modal-change-request">
+    <div class="modal-container" style="max-width: 480px;">
+      <div class="modal-header">
+        <h3 id="change-request-title"><i class="fa-solid fa-pen"></i> Request Change</h3>
+        <button class="modal-close-btn" onclick="app.closeModal('modal-change-request')">&times;</button>
+      </div>
+      <div class="modal-body">
+        <p style="font-size: 0.85rem; color: var(--text-muted); margin-bottom: 1.25rem;">
+          This change needs the Associate NCC Officer's approval. Your current details stay in place until it is approved.
+        </p>
+        <form onsubmit="app.handleChangeRequestSubmit(event)">
+          <input type="hidden" id="change-request-field" value="" />
+          <div class="form-group">
+            <label>Current value</label>
+            <input type="text" id="change-request-current" class="form-control" disabled />
+          </div>
+          <div class="form-group">
+            <label for="change-request-new" id="change-request-new-label">New value *</label>
+            <input type="text" id="change-request-new" class="form-control" maxlength="120" required />
+          </div>
+          <button type="submit" class="btn btn-primary" style="width: 100%;">
+            <i class="fa-solid fa-paper-plane"></i> Send Request to Officer
+          </button>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal: My Submitted Reports (cadets) -->
+  <div class="modal-overlay" id="modal-my-reports">
+    <div class="modal-container">
+      <div class="modal-header">
+        <h3><i class="fa-solid fa-folder-open"></i> My Submitted Reports</h3>
+        <button class="modal-close-btn" onclick="app.closeModal('modal-my-reports')">&times;</button>
+      </div>
+      <div class="modal-body" id="modal-my-reports-body">
+        <!-- Rendered dynamically -->
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal 4: Forgot Password Modal (emails a reset link via Supabase) -->
+  <div class="modal-overlay" id="modal-forgot-password">
+    <div class="modal-container" style="max-width: 480px;">
+      <div class="modal-header">
+        <h3><i class="fa-solid fa-key"></i> Reset Cadet Password</h3>
+        <button class="modal-close-btn" onclick="app.closeModal('modal-forgot-password')">&times;</button>
+      </div>
+      <div class="modal-body">
+        <p style="font-size: 0.85rem; color: var(--text-muted); margin-bottom: 1.25rem;">
+          Enter your Regimental Number, name or University Email. We will email a password reset link to the address on your account.
+        </p>
+        <form onsubmit="app.handleForgotPasswordSubmit(event)">
+          <div class="form-group">
+            <label for="forgot-reg"><i class="fa-solid fa-id-badge"></i> Regimental Number, Name or Email *</label>
+            <input type="text" id="forgot-reg" class="form-control" placeholder="e.g. KA/23/SDN/108921" required />
+          </div>
+          <button type="submit" class="btn btn-primary" style="width: 100%;">
+            <i class="fa-solid fa-paper-plane"></i> Email Me a Reset Link
+          </button>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal 4b: Set new password (shown after opening the emailed reset link) -->
+  <div class="modal-overlay" id="modal-recovery">
+    <div class="modal-container" style="max-width: 480px;">
+      <div class="modal-header">
+        <h3><i class="fa-solid fa-lock"></i> Set a New Password</h3>
+        <button class="modal-close-btn" onclick="app.closeModal('modal-recovery')">&times;</button>
+      </div>
+      <div class="modal-body">
+        <form onsubmit="app.handleRecoverySubmit(event)">
+          <div class="form-group">
+            <label for="recovery-new-pass"><i class="fa-solid fa-lock"></i> New Password *</label>
+            <div class="password-input-wrapper">
+              <input type="password" id="recovery-new-pass" class="form-control" placeholder="At least 6 characters" autocomplete="new-password" required />
+              <button type="button" class="btn-toggle-eye" onclick="app.togglePasswordVisibility('recovery-new-pass', this)">
+                <i class="fa-solid fa-eye"></i>
+              </button>
+            </div>
+          </div>
+          <button type="submit" class="btn btn-primary" style="width: 100%;">
+            <i class="fa-solid fa-check-double"></i> Save New Password
+          </button>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal 5: Image Lightbox -->
+  <div class="modal-overlay" id="modal-lightbox" onclick="app.closeModal('modal-lightbox')">
+    <div style="max-width: 900px; width: 90%; text-align: center; position: relative;" onclick="event.stopPropagation()">
+      <button class="modal-close-btn" onclick="app.closeModal('modal-lightbox')" style="position: absolute; right: -25px; top: -35px; font-size: 2rem;">&times;</button>
+      <img id="lightbox-img" src="" alt="Enlarged Photo" style="width: 100%; max-height: 80vh; object-fit: contain; border-radius: var(--radius-md); box-shadow: var(--shadow-xl); background: #fff;" />
+      <div id="lightbox-caption" style="background: rgba(6,21,43,0.92); color: #fff; padding: 1rem; border-radius: var(--radius-sm); margin-top: 0.5rem; text-align: left;"></div>
+    </div>
+  </div>
+
+  <!-- Toast Notification System -->
+  <div class="toast-container" id="toast-container"></div>
+
+  <!-- =========================================================================
+       FOOTER
+       ========================================================================= -->
+  <footer class="site-footer">
+    <div class="container">
+      <div class="footer-grid">
+        <div class="footer-col">
+          <div style="display: flex; align-items: center; gap: 0.75rem; margin-bottom: 1rem;">
+            <div class="brand-crest" style="width: 46px; height: 46px;"><img src="images/ncc-logo.png" alt="NCC emblem" /></div>
+            <h4 style="margin: 0; font-size: 1.15rem;">CHANAKYA UNIVERSITY NCC NAVAL WING</h4>
+          </div>
+          <p>
+            Official Naval Wing Sub-Unit portal of Chanakya University, Bengaluru. Dedicated to shaping disciplined, patriotic, and maritime-ready leaders.
+          </p>
+          <div style="margin-top: 1rem; color: var(--gold-accent); font-weight: 700; font-size: 0.85rem;">
+            <i class="fa-solid fa-compass"></i> Motto: Unity and Discipline (Ekta aur Anushasan)
+          </div>
+        </div>
+
+        <div class="footer-col">
+          <h4>Portal Navigation</h4>
+          <ul class="footer-links">
+            <li><a href="#home"><i class="fa-solid fa-angle-right"></i> Home &amp; Core Values</a></li>
+            <li><a href="#achievements"><i class="fa-solid fa-angle-right"></i> Sub-Unit Achievements</a></li>
+            <li><a href="#cadets"><i class="fa-solid fa-angle-right"></i> Cadets Directory</a></li>
+            <li><a href="#gallery"><i class="fa-solid fa-angle-right"></i> Camp Photo Gallery</a></li>
+          </ul>
+        </div>
+
+        <div class="footer-col">
+          <h4>Cadet Services</h4>
+          <ul class="footer-links">
+            <li><a href="javascript:void(0)" onclick="app.openSubmitReportModal()"><i class="fa-solid fa-angle-right"></i> Submit Report Photo</a></li>
+            <li><a href="javascript:void(0)" onclick="app.openPostPhotoModal()"><i class="fa-solid fa-angle-right"></i> Post Camp Photo</a></li>
+            <li id="footer-strength-item" style="display: none;"><a href="#home" onclick="app.scrollToStrength()"><i class="fa-solid fa-angle-right"></i> Official Parade Attendance</a></li>
+            <li><a href="#signup"><i class="fa-solid fa-angle-right"></i> Cadet Sign-Up</a></li>
+            <li><a href="#login"><i class="fa-solid fa-angle-right"></i> Portal Sign-In</a></li>
+          </ul>
+        </div>
+
+        <div class="footer-col">
+          <h4>Sub-Unit Command</h4>
+          <p style="font-size: 0.85rem; margin-bottom: 0.5rem;">
+            <strong>Associate NCC Officer (ANO):</strong><br />
+            Sub. Lt. Dr. Pradeep Kumar Sharma
+          </p>
+          <p style="font-size: 0.85rem; margin-bottom: 0.5rem;">
+            <strong>Campus:</strong><br />
+            Chanakya University, Devanahalli, Bengaluru
+          </p>
+          <p style="font-size: 0.85rem;">
+            <strong>Official Email:</strong><br />
+            ano.navy@chanakyauniversity.edu.in
+          </p>
+        </div>
+      </div>
+
+      <div class="footer-bottom">
+        <p>&copy; 2026 Chanakya University &mdash; NCC Naval Wing Sub-Unit &bull; Official Cadet &amp; Officer Portal</p>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Scripts -->
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="js/config.js"></script>
+  <script src="js/data.js"></script>
+  <script src="js/store.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
