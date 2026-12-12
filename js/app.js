@@ -124,7 +124,7 @@ class App {
 
   handleHashChange() {
     const rawHash = window.location.hash.replace("#", "").trim();
-    const validPages = ["home", "achievements", "cadets", "gallery", "signup", "login", "admin", "profile"];
+    const validPages = ["home", "achievements", "cadets", "gallery", "signup", "login", "admin", "profile", "join"];
     const targetPage = validPages.includes(rawHash) ? rawHash : "home";
     this.navigateTo(targetPage, false);
   }
@@ -178,6 +178,9 @@ class App {
       case "profile":
         this.renderProfile();
         break;
+      case "join":
+        this.renderJoin();
+        break;
     }
 
     const headerAvatar = document.getElementById("header-avatar-link");
@@ -191,6 +194,7 @@ class App {
     const container = document.getElementById("auth-actions-container");
     const adminNavItem = document.getElementById("admin-nav-item");
 
+    this.updateJoinUi();
     if (!container) return;
 
     if (user) {
@@ -198,7 +202,8 @@ class App {
       const canMark = this.store.canMarkAttendance();
       const pendingAdminItems = isOfficer
         ? (this.store.data.achievements || []).filter(a => a.status === "Pending Review").length +
-          (this.store.data.changeRequests || []).filter(r => r.status === "Pending").length
+          (this.store.data.changeRequests || []).filter(r => r.status === "Pending").length +
+          (this.store.data.joinApplications || []).filter(a => a.status === "New").length
         : 0;
       if (adminNavItem) {
         adminNavItem.style.display = canMark ? "block" : "none";
@@ -316,7 +321,7 @@ class App {
             <tr>
               <td>${i + 1}</td>
               <td><span class="regimental-code">${r.cadet.regimentalNo}</span></td>
-              <td>${r.cadet.name}</td>
+              <td>${this.cadetChip(r.cadet.regimentalNo, r.cadet.name)}</td>
               <td>${r.present}</td>
               <td>${r.absent}</td>
               <td>${r.pct === null ? "—" : `<span class="att-pct ${r.pct >= 75 ? "good" : "low"}">${r.pct}%</span>`}</td>
@@ -617,6 +622,96 @@ class App {
       .join("");
   }
 
+  // Photo + name. For the Officer it is a link that opens that cadet's full profile; for everyone else plain text.
+  cadetChip(regNo, name) {
+    const user = this.store.currentUser;
+    const cadet = (this.store.data.cadets || []).find(
+      c => c.regimentalNo.toLowerCase() === String(regNo || "").toLowerCase()
+    );
+    if (!user || user.role !== "admin" || !cadet) return `<strong>${name}</strong>`;
+    return `<a href="javascript:void(0)" class="cadet-chip" title="View full profile" onclick="app.openCadetByRegNo('${cadet.regimentalNo}')">
+      <img class="cadet-chip-avatar" src="${cadet.avatar}" alt="" /><strong>${name}</strong></a>`;
+  }
+
+  openCadetByRegNo(regNo) {
+    const cadet = (this.store.data.cadets || []).find(
+      c => c.regimentalNo.toLowerCase() === String(regNo || "").toLowerCase()
+    );
+    if (cadet) this.openCadetDossier(cadet.id);
+  }
+
+  // Officer-only block at the top of a cadet's dossier (all profile details + account info)
+  buildOfficerPanel(cadet, cadetReports) {
+    const kv = (label, value) =>
+      `<div class="officer-kv"><span>${label}</span><strong>${value || "—"}</strong></div>`;
+    const yr = this.nccYear(cadet);
+    const att = this.store.getAttendanceSummary(cadet);
+    const approved = cadetReports.filter(r => r.status === "Approved").length;
+    return `
+      <div class="officer-panel" data-reg="${cadet.regimentalNo}">
+        <h4><i class="fa-solid fa-user-shield"></i> Officer View &mdash; Full Profile Details</h4>
+        <div class="officer-grid">
+          ${kv("Full Name", cadet.name)}
+          ${kv("Regimental No.", cadet.regimentalNo)}
+          ${kv("Email", cadet.email ? `<a href="mailto:${cadet.email}">${cadet.email}</a>` : "")}
+          ${kv("Phone", cadet.phone ? `<a href="tel:${cadet.phone}">${cadet.phone}</a>` : "Not added")}
+          ${kv("School / Department", cadet.institution)}
+          ${kv("Division", cadet.division)}
+          ${kv("Rank", cadet.rank)}
+          ${kv("Blood Group", cadet.bloodGroup)}
+          ${kv("Year in NCC", cadet.alumni ? `Completed after ${yr.years} yr${yr.years > 1 ? "s" : ""}` : yr.label)}
+          ${kv("Status", cadet.alumni ? "Alumni (commissioned)" : "Active cadet")}
+          ${kv("Registered on", (cadet.createdAt || "").slice(0, 10))}
+          ${kv("Attendance", att.total ? `${att.present} present / ${att.absent} absent (${att.pct}%)` : "No parades yet")}
+          ${kv("Camp reports", `${cadetReports.length} submitted, ${approved} approved`)}
+          ${kv("Last login", `<span id="officer-lastlogin">loading…</span>`)}
+          ${kv("Email verified", `<span id="officer-emailv">loading…</span>`)}
+          ${kv("Phone verified", `<span id="officer-phonev">loading…</span>`)}
+          ${kv("Achievements", `<span id="officer-achv">loading…</span>`)}
+          ${kv("Photos uploaded", `<span id="officer-photos">loading…</span>`)}
+        </div>
+        <div style="margin-top: 0.75rem;">
+          <div style="font-size: 0.8rem; font-weight: 700; color: var(--navy-deep); margin-bottom: 0.3rem;">Recent activity</div>
+          <div id="officer-recent" style="font-size: 0.82rem; color: var(--text-muted);">loading…</div>
+        </div>
+      </div>`;
+  }
+
+  async loadOfficerDetails(cadet) {
+    const panel = document.querySelector(".officer-panel");
+    const set = (id, html) => {
+      const el = document.getElementById(id);
+      if (el) el.innerHTML = html;
+    };
+    const res = await this.store.getCadetAdminDetails(cadet.regimentalNo);
+    // the popup may have been closed or switched to another cadet while loading
+    const current = document.querySelector(".officer-panel");
+    if (!current || !panel || current.dataset.reg !== cadet.regimentalNo) return;
+    if (!res.success) {
+      const msg = `Could not load account details (${window.nccEsc(res.message || "error")}). Re-run supabase/schema.sql if you have not yet.`;
+      ["officer-lastlogin", "officer-emailv", "officer-phonev", "officer-achv", "officer-photos"].forEach(id => set(id, "—"));
+      set("officer-recent", msg);
+      return;
+    }
+    const d = res.details || {};
+    const when = v => (v ? window.nccEsc(new Date(v).toLocaleString()) : null);
+    set("officer-lastlogin", when(d.last_sign_in_at) || "Never logged in");
+    set("officer-emailv", d.email_confirmed_at ? "Yes" : "No");
+    set("officer-phonev", d.phone_confirmed_at ? "Yes (OTP)" : "No");
+    set("officer-achv", `${d.achievements_approved || 0} approved, ${d.achievements_pending || 0} pending`);
+    set("officer-photos", String(d.photos_uploaded || 0));
+    const recent = d.recent_activity || [];
+    set(
+      "officer-recent",
+      recent.length
+        ? recent.map(a => `<div>&bull; ${window.nccEsc(a.type)} &mdash; ${window.nccEsc(a.title)} <span style="color: var(--text-light);">(${when(a.created_at)})</span></div>`).join("")
+        : "No activity recorded."
+    );
+    if (d.login_disabled && !cadet.alumni) {
+      set("officer-lastlogin", `${when(d.last_sign_in_at) || "Never logged in"} &bull; <span style="color:#b91c1c;">login disabled</span>`);
+    }
+  }
+
   openCadetDossier(cadetId) {
     const cadet = this.store.data.cadets.find(c => c.id === cadetId);
     if (!cadet) return;
@@ -653,6 +748,8 @@ class App {
           </div>
         </div>
       </div>
+
+      ${user && user.role === "admin" ? this.buildOfficerPanel(cadet, cadetReports) : ""}
 
       <div style="margin-bottom: 1.5rem;">
         <h4 style="font-size: 1rem; color: var(--navy-deep); margin-bottom: 0.5rem;"><i class="fa-solid fa-quote-left"></i> Cadet Profile:</h4>
@@ -733,6 +830,8 @@ class App {
         <button onclick="app.closeModal('modal-cadet-profile')" class="btn btn-outline-dark">Close Dossier</button>
       </div>
     `;
+
+    if (user && user.role === "admin") this.loadOfficerDetails(cadet);
 
     this.openModal("modal-cadet-profile");
   }
@@ -1102,6 +1201,12 @@ class App {
     set("prof-reg", rec.regimentalNo);
     set("prof-email", rec.email);
     set("prof-phone", rec.phone);
+    const phoneBtn = document.getElementById("prof-phone-btn");
+    if (phoneBtn) {
+      phoneBtn.innerHTML = rec.phone
+        ? '<i class="fa-solid fa-pen"></i> Change'
+        : '<i class="fa-solid fa-plus"></i> Add';
+    }
     set("prof-institution", rec.institution);
     set("prof-blood", rec.bloodGroup);
 
@@ -1163,17 +1268,7 @@ class App {
 
   async handleProfileSubmit(event) {
     event.preventDefault();
-    const email = document.getElementById("prof-email").value.trim();
-    const phone = document.getElementById("prof-phone").value.trim();
-
-    if (phone && !/^[+]?[0-9\s\-()]{7,18}$/.test(phone)) {
-      this.showToast("Enter a valid phone number (digits, spaces, + - ( ) only).", "error");
-      return;
-    }
-
     const updates = {
-      email,
-      phone,
       institution: document.getElementById("prof-institution").value.trim(),
       bloodGroup: document.getElementById("prof-blood").value,
       bio: document.getElementById("prof-bio").value.trim()
@@ -1190,15 +1285,273 @@ class App {
       this.pendingAvatarBase64 = null;
       this.updateHeaderAuth();
       this.renderProfile();
-      this.showToast(
-        res.emailPending
-          ? "Profile saved. Check your new email inbox and click the confirmation link to finish changing your email."
-          : "Profile updated successfully.",
-        "success"
-      );
+      this.showToast("Profile updated successfully.", "success");
     } else {
       this.showToast(res.message, "error");
     }
+  }
+
+  // --- OTP: add / change phone number or email (no confirmation links) ---
+
+  normalizePhone(input) {
+    const raw = (input || "").replace(/[\s\-().]/g, "");
+    if (/^\+\d{8,15}$/.test(raw)) return raw;
+    if (/^\d{10}$/.test(raw)) return "+91" + raw;
+    if (/^0\d{10}$/.test(raw)) return "+91" + raw.slice(1);
+    if (/^91\d{10}$/.test(raw)) return "+" + raw;
+    return null;
+  }
+
+  openContactOtpModal(kind) {
+    if (!this.store.currentUser) {
+      this.showToast("Please sign in first.", "info");
+      return;
+    }
+    this.otpKind = kind;
+    this.otpTarget = "";
+    clearInterval(this._otpTimer);
+    const isPhone = kind === "phone";
+    const rec = this.store.getOwnRecord();
+    document.getElementById("otp-title").innerHTML = isPhone
+      ? `<i class="fa-solid fa-phone"></i> ${rec && rec.phone ? "Change" : "Add"} Phone Number`
+      : `<i class="fa-solid fa-envelope"></i> Change Email`;
+    document.getElementById("otp-help-1").textContent = isPhone
+      ? "Enter your mobile number. We will text a one-time password (OTP) to confirm it is yours."
+      : "Enter your new email address. We will email a one-time password (OTP) to that address to confirm it.";
+    document.getElementById("otp-value-label").textContent = isPhone ? "Mobile number" : "New email address";
+    const input = document.getElementById("otp-value");
+    input.type = isPhone ? "tel" : "email";
+    input.placeholder = isPhone ? "98765 43210 or +91 98765 43210" : "name@example.com";
+    input.value = "";
+    document.getElementById("otp-code").value = "";
+    document.getElementById("otp-step-1").style.display = "";
+    document.getElementById("otp-step-2").style.display = "none";
+    this.openModal("modal-contact-otp");
+    setTimeout(() => input.focus(), 50);
+  }
+
+  async sendContactOtp(isResend = false) {
+    const kind = this.otpKind;
+    let value = this.otpTarget;
+    if (!isResend) {
+      const raw = document.getElementById("otp-value").value.trim();
+      if (kind === "phone") {
+        value = this.normalizePhone(raw);
+        if (!value) {
+          this.showToast("Enter a valid mobile number (10 digits, or with country code like +91…).", "error");
+          return;
+        }
+      } else {
+        value = raw.toLowerCase();
+        if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(value)) {
+          this.showToast("Enter a valid email address.", "error");
+          return;
+        }
+      }
+      const rec = this.store.getOwnRecord() || {};
+      const current = window.nccUnesc(kind === "phone" ? rec.phone : rec.email) || "";
+      if (current && current.toLowerCase() === value.toLowerCase()) {
+        this.showToast(`That is already your ${kind === "phone" ? "phone number" : "email"}.`, "info");
+        return;
+      }
+    }
+    const btn = document.getElementById(isResend ? "otp-resend-btn" : "otp-send-btn");
+    this.setBusy(btn, true, "Sending...");
+    const res = await this.store.requestContactOtp(kind, value);
+    this.setBusy(btn, false);
+    if (!res.success) {
+      this.showToast(res.message, "error");
+      return;
+    }
+    this.otpTarget = value;
+    const shown = kind === "phone" ? `${value.slice(0, 3)}•••••${value.slice(-3)}` : value;
+    document.getElementById("otp-help-2").textContent =
+      `We sent a one-time password to ${shown}. Enter it below to ${kind === "phone" ? "save your number" : "confirm your new email"}.`;
+    document.getElementById("otp-step-1").style.display = "none";
+    document.getElementById("otp-step-2").style.display = "";
+    document.getElementById("otp-code").value = "";
+    this.startOtpCooldown();
+    setTimeout(() => document.getElementById("otp-code").focus(), 50);
+    this.showToast("OTP sent.", "success");
+  }
+
+  startOtpCooldown(seconds = 60) {
+    const btn = document.getElementById("otp-resend-btn");
+    if (!btn) return;
+    clearInterval(this._otpTimer);
+    let left = seconds;
+    const tick = () => {
+      if (left <= 0) {
+        clearInterval(this._otpTimer);
+        btn.disabled = false;
+        btn.textContent = "Resend OTP";
+        return;
+      }
+      btn.disabled = true;
+      btn.textContent = `Resend OTP (${left}s)`;
+      left -= 1;
+    };
+    tick();
+    this._otpTimer = setInterval(tick, 1000);
+  }
+
+  otpBack() {
+    clearInterval(this._otpTimer);
+    document.getElementById("otp-step-1").style.display = "";
+    document.getElementById("otp-step-2").style.display = "none";
+  }
+
+  async verifyContactOtp() {
+    const code = document.getElementById("otp-code").value.trim();
+    if (!/^\d{6,8}$/.test(code)) {
+      this.showToast("Enter the 6-digit OTP you received.", "error");
+      return;
+    }
+    const btn = document.getElementById("otp-verify-btn");
+    this.setBusy(btn, true, "Verifying...");
+    const res = await this.store.verifyContactOtp(this.otpKind, this.otpTarget, code);
+    this.setBusy(btn, false);
+    if (!res.success) {
+      this.showToast(res.message, "error");
+      return;
+    }
+    clearInterval(this._otpTimer);
+    this.closeModal("modal-contact-otp");
+    this.updateHeaderAuth();
+    this.renderProfile();
+    this.showToast(this.otpKind === "phone" ? "Phone number verified and saved." : "Email verified and updated.", "success");
+  }
+
+  // --- JOIN NCC (public form + Officer switch) ---
+
+  updateJoinUi() {
+    const open = !!(this.store.data.settings && this.store.data.settings.joinOpen);
+    const item = document.getElementById("join-nav-item");
+    if (item) item.style.display = open ? "block" : "none";
+    const cta = document.getElementById("home-join-cta");
+    if (cta) cta.style.display = open ? "inline-flex" : "none";
+  }
+
+  renderJoin() {
+    const open = !!(this.store.data.settings && this.store.data.settings.joinOpen);
+    const form = document.getElementById("join-form");
+    const closed = document.getElementById("join-closed");
+    const success = document.getElementById("join-success");
+    if (form) form.style.display = open && !this.joinSubmitted ? "" : "none";
+    if (closed) closed.style.display = open ? "none" : "block";
+    if (success) success.style.display = open && this.joinSubmitted ? "block" : "none";
+  }
+
+  resetJoinForm() {
+    this.joinSubmitted = false;
+    this.renderJoin();
+  }
+
+  async handleJoinSubmit(event) {
+    event.preventDefault();
+    if (document.getElementById("join-website").value) {
+      // honeypot filled -> a bot; pretend it worked
+      this.joinSubmitted = true;
+      this.renderJoin();
+      return;
+    }
+    const phone = this.normalizePhone(document.getElementById("join-phone").value);
+    if (!phone) {
+      this.showToast("Enter a valid phone number (10 digits, or with country code).", "error");
+      return;
+    }
+    const reason = document.getElementById("join-reason").value.trim();
+    if (reason.length < 10) {
+      this.showToast("Please tell us a little more about why you want to join NCC.", "error");
+      return;
+    }
+    const submitBtn = event.target.querySelector('button[type="submit"]');
+    this.setBusy(submitBtn, true, "Submitting...");
+    const res = await this.store.submitJoinApplication({
+      name: document.getElementById("join-name").value,
+      course: document.getElementById("join-course").value,
+      specialization: document.getElementById("join-spec").value,
+      yearSemester: document.getElementById("join-year").value,
+      phone,
+      email: document.getElementById("join-email").value.toLowerCase(),
+      reason
+    });
+    this.setBusy(submitBtn, false);
+    if (!res.success) {
+      this.showToast(res.message, "error");
+      return;
+    }
+    event.target.reset();
+    this.joinSubmitted = true;
+    this.renderJoin();
+    this.showToast("Application submitted.", "success");
+  }
+
+  renderAdminJoin() {
+    const tbody = document.getElementById("admin-join-body");
+    if (!tbody) return;
+    const open = !!(this.store.data.settings && this.store.data.settings.joinOpen);
+    const toggle = document.getElementById("join-toggle");
+    if (toggle) toggle.checked = open;
+    const label = document.getElementById("join-toggle-label");
+    if (label) {
+      label.textContent = open ? "Open" : "Closed";
+      label.style.color = open ? "#059669" : "var(--text-muted)";
+    }
+    const apps = this.store.data.joinApplications || [];
+    const fresh = apps.filter(a => a.status === "New").length;
+    const badge = document.getElementById("join-new-count");
+    if (badge) {
+      badge.textContent = fresh;
+      badge.style.display = fresh ? "inline-block" : "none";
+    }
+    if (!apps.length) {
+      tbody.innerHTML = `<tr><td colspan="7" style="text-align: center; padding: 1.5rem; color: var(--text-muted);">No applications yet.</td></tr>`;
+      return;
+    }
+    tbody.innerHTML = apps.map(a => `
+      <tr>
+        <td style="white-space: nowrap;">${a.createdAt}</td>
+        <td><strong>${a.name}</strong></td>
+        <td>${a.course}<br /><small>${a.specialization}</small><br /><small>${a.yearSemester}</small></td>
+        <td><a href="tel:${a.phone}">${a.phone}</a><br /><a href="mailto:${a.email}">${a.email}</a></td>
+        <td style="max-width: 320px; white-space: pre-wrap; word-break: break-word;">${a.reason}</td>
+        <td>
+          <select class="form-control" style="padding: 0.35rem 0.6rem; font-size: 0.85rem;" onchange="app.handleJoinStatus('${a.id}', this.value)">
+            ${["New", "Contacted", "Shortlisted", "Rejected"].map(st => `<option ${st === a.status ? "selected" : ""}>${st}</option>`).join("")}
+          </select>
+        </td>
+        <td><button class="btn btn-sm btn-danger" title="Delete application" onclick="app.handleJoinDelete('${a.id}')"><i class="fa-solid fa-trash"></i></button></td>
+      </tr>`).join("");
+  }
+
+  async handleJoinToggle(el) {
+    const want = el.checked;
+    el.disabled = true;
+    const res = await this.store.setJoinOpen(want);
+    el.disabled = false;
+    if (!res.success) {
+      el.checked = !want;
+      this.showToast(res.message, "error");
+      return;
+    }
+    this.updateJoinUi();
+    this.renderAdminJoin();
+    this.showToast(want ? "Join NCC is now OPEN to the public." : "Join NCC is now CLOSED.", "success");
+  }
+
+  handleJoinStatus(id, status) {
+    const res = this.store.setJoinApplicationStatus(id, status);
+    if (!res.success) this.showToast(res.message, "error");
+    this.renderAdminJoin();
+    this.updateHeaderAuth();
+  }
+
+  handleJoinDelete(id) {
+    if (!confirm("Delete this application permanently?")) return;
+    this.store.deleteJoinApplication(id);
+    this.renderAdminJoin();
+    this.updateHeaderAuth();
   }
 
   async handlePasswordChange(event) {
@@ -1691,13 +2044,14 @@ class App {
     show("admin-banner", isAdmin);
     show("leader-banner", isLeader);
     ["admin-section-cadets", "admin-section-achievements", "admin-section-changes",
-     "admin-section-reports", "admin-section-logs"].forEach(id => show(id, isAdmin));
+     "admin-section-reports", "admin-section-logs", "admin-section-join"].forEach(id => show(id, isAdmin));
 
     this.renderAdminAttendanceRoster();
     if (isAdmin) {
       this.renderAdminCadetManagement();
       this.renderAdminAchievements();
       this.renderAdminChangeRequests();
+      this.renderAdminJoin();
       this.renderAdminReports();
       this.renderAdminActivityLogs();
     }
@@ -1739,7 +2093,7 @@ class App {
           <div class="report-cadet-info">
             <h4>${a.title}</h4>
             <div style="font-size: 0.82rem; color: var(--text-muted);">
-              ${a.kind === "Camp" ? "Camp Attended" : "Award / Medal"} &bull; ${a.cadetName} (<span class="regimental-code">${a.regimentalNo}</span>)
+              ${a.kind === "Camp" ? "Camp Attended" : "Award / Medal"} &bull; ${this.cadetChip(a.regimentalNo, a.cadetName)} (<span class="regimental-code">${a.regimentalNo}</span>)
               &bull; Submitted ${a.createdAt}${a.achievedOn ? ` &bull; Date: ${a.achievedOn}` : ""}
             </div>
           </div>
@@ -1807,7 +2161,7 @@ class App {
     tbody.innerHTML = all.map(r => `
       <tr>
         <td style="white-space: nowrap;">${r.createdAt}</td>
-        <td><strong>${r.cadetName}</strong></td>
+        <td>${this.cadetChip(r.regimentalNo, r.cadetName)}</td>
         <td>${r.field === "name" ? "Full Name" : "Regimental No."}</td>
         <td>${r.oldValue}</td>
         <td><strong>${r.newValue}</strong></td>
@@ -1886,7 +2240,7 @@ class App {
           <tr>
             <td>${idx + 1}</td>
             <td><span class="regimental-code">${cadet.regimentalNo}</span></td>
-            <td style="color: var(--navy-deep);"><strong>${cadet.name}</strong></td>
+            <td style="color: var(--navy-deep);">${this.cadetChip(cadet.regimentalNo, cadet.name)}</td>
             <td style="color: var(--text-muted);">${cadet.division}</td>
             <td style="color: var(--navy-deep); white-space: nowrap;">
               ${cadet.alumni
@@ -2040,7 +2394,7 @@ class App {
           <tr>
             <td>${idx + 1}</td>
             <td><span class="regimental-code">${cadet.regimentalNo}</span></td>
-            <td style="color: var(--navy-deep);"><strong>${cadet.name}</strong></td>
+            <td style="color: var(--navy-deep);">${this.cadetChip(cadet.regimentalNo, cadet.name)}</td>
             <td style="color: var(--text-muted);">${cadet.rank}</td>
             <td style="color: var(--text-muted);">${cadet.division}</td>
             <td>
@@ -2139,7 +2493,7 @@ class App {
           <div class="report-card">
             <div class="report-top-row">
               <div class="report-cadet-info">
-                <h4>${rep.cadetName} <span class="regimental-code" style="font-size: 0.85rem;">${rep.regimentalNo}</span></h4>
+                <h4>${this.cadetChip(rep.regimentalNo, rep.cadetName)} <span class="regimental-code" style="font-size: 0.85rem;">${rep.regimentalNo}</span></h4>
                 <div style="font-size: 0.85rem; color: var(--text-muted); margin-top: 0.2rem;">
                   <i class="fa-solid fa-tents"></i> <strong>Camp:</strong> ${rep.campName} &bull;
                   <i class="fa-solid fa-tag"></i> <strong>Type:</strong> ${rep.reportType} &bull;
@@ -2291,7 +2645,7 @@ class App {
         <tr>
           <td style="color: var(--text-muted); white-space: nowrap;"><i class="fa-regular fa-clock"></i> ${log.timestamp}</td>
           <td><span class="regimental-code">${log.regimentalNo}</span></td>
-          <td style="color: var(--navy-deep);"><strong>${log.cadetName}</strong></td>
+          <td style="color: var(--navy-deep);">${this.cadetChip(log.regimentalNo, log.cadetName)}</td>
           <td><span class="activity-category-tag">${log.type}</span></td>
           <td style="color: var(--text-main);">
             <strong>${log.title}</strong>
