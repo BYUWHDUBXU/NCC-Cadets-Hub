@@ -78,6 +78,7 @@
           <li><a href="#achievements" class="nav-link" data-page="achievements"><i class="fa-solid fa-trophy"></i> Achievements</a></li>
           <li><a href="#cadets" class="nav-link" data-page="cadets"><i class="fa-solid fa-users"></i> Cadets</a></li>
           <li><a href="#gallery" class="nav-link" data-page="gallery"><i class="fa-solid fa-images"></i> Gallery</a></li>
+          <li id="join-nav-item" style="display: none;"><a href="#join" class="nav-link" data-page="join"><i class="fa-solid fa-anchor"></i> Join NCC</a></li>
           <li id="admin-nav-item" style="display: none;">
             <a href="#admin" class="nav-link" data-page="admin"><i class="fa-solid fa-user-shield"></i> <span id="admin-nav-label">Admin Portal</span></a>
           </li>
@@ -103,6 +104,9 @@
           <p class="hero-desc">
             The CU NCC Naval Wing is a platform for developing leadership, discipline, teamwork, and essential life skills through naval training and shared experiences. From Naval Orientation and Seamanship to Semaphore and beyond, cadets learn, collaborate, and grow together.
           </p>
+          <div style="margin-top: 1.5rem;">
+            <a href="#join" id="home-join-cta" class="btn btn-gold" style="display: none;"><i class="fa-solid fa-anchor"></i> Join NCC — Applications Open</a>
+          </div>
           </div>
         </div>
       </div>
@@ -869,6 +873,39 @@
           </div>
         </div>
 
+        <!-- Section: Join NCC recruitment switch + applications -->
+        <div id="admin-section-join" style="background: #ffffff; padding: 2rem; border-radius: var(--radius-lg); border: 1px solid var(--border-light); box-shadow: var(--shadow-sm); margin-bottom: 3rem;">
+          <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1rem; margin-bottom: 1.25rem;">
+            <div>
+              <h3 style="font-size: 1.35rem; color: var(--navy-deep); font-weight: 800;">
+                <i class="fa-solid fa-anchor" style="color: var(--navy-accent);"></i>
+                Join NCC — Applications
+                <span class="nav-badge-pill" id="join-new-count" style="display: none;">0</span>
+              </h3>
+              <p style="color: var(--text-muted); font-size: 0.85rem;">
+                Switch ON to show the public <strong>Join NCC</strong> form (menu + home page). Switch OFF to close it.
+              </p>
+            </div>
+            <label class="switch-wrap" for="join-toggle">
+              <span id="join-toggle-label" class="switch-label">Closed</span>
+              <span class="switch">
+                <input type="checkbox" id="join-toggle" onchange="app.handleJoinToggle(this)" />
+                <span class="switch-slider"></span>
+              </span>
+            </label>
+          </div>
+          <div class="custom-table-wrapper" style="border: 1px solid var(--border-light);">
+            <table class="military-table dark-table" style="color: var(--text-main);">
+              <thead style="background: #f8fafc;">
+                <tr>
+                  <th>Date</th><th>Applicant</th><th>Course / Year</th><th>Contact</th><th>Why join NCC</th><th>Status</th><th></th>
+                </tr>
+              </thead>
+              <tbody id="admin-join-body"></tbody>
+            </table>
+          </div>
+        </div>
+
         <!-- Section 3: All Activities Done by Cadets -->
         <div id="admin-section-logs" style="background: #ffffff; padding: 2rem; border-radius: var(--radius-lg); border: 1px solid var(--border-light); box-shadow: var(--shadow-sm);">
           <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.25rem; flex-wrap: wrap; gap: 1rem;">
@@ -914,6 +951,76 @@
   <!-- =========================================================================
        PAGE 8: [MY PROFILE] (Cadet / Officer edits own details)
        ========================================================================= -->
+  <!-- =========================================================================
+       PAGE: [JOIN NCC] (public application form — shown only while the Officer switch is ON)
+       ========================================================================= -->
+  <main id="view-join" class="page-view" style="display: none;">
+    <section class="section-py">
+      <div class="container">
+        <div class="section-header">
+          <span class="section-tag"><i class="fa-solid fa-anchor"></i> Recruitment</span>
+          <h2 class="section-title">Join NCC Naval Wing</h2>
+          <p class="section-subtitle">Fill in the form below. The Associate NCC Officer will contact you.</p>
+        </div>
+
+        <div id="join-closed" style="display: none; max-width: 620px; margin: 0 auto; text-align: center; background: #ffffff; padding: 2rem; border-radius: var(--radius-lg); border: 1px solid var(--border-light);">
+          <i class="fa-solid fa-lock" style="font-size: 2rem; color: var(--text-light);"></i>
+          <h3 style="margin: 0.75rem 0 0.4rem; color: var(--navy-deep);">Applications are currently closed</h3>
+          <p style="color: var(--text-muted);">Please check back later, or contact the NCC Officer.</p>
+        </div>
+
+        <div id="join-success" style="display: none; max-width: 620px; margin: 0 auto; text-align: center; background: #ecfdf5; padding: 2rem; border-radius: var(--radius-lg); border: 1px solid #a7f3d0;">
+          <i class="fa-solid fa-circle-check" style="font-size: 2rem; color: #059669;"></i>
+          <h3 style="margin: 0.75rem 0 0.4rem; color: #065f46;">Application received</h3>
+          <p style="color: #065f46;">Thank you! The NCC Officer will get in touch with you on the phone number or email you provided.</p>
+          <button type="button" class="btn btn-outline-dark" style="margin-top: 1rem;" onclick="app.resetJoinForm()">Submit another application</button>
+        </div>
+
+        <form id="join-form" class="profile-card" style="max-width: 720px; margin: 0 auto;" onsubmit="app.handleJoinSubmit(event)">
+          <div class="profile-grid-2">
+            <div class="form-group">
+              <label for="join-name"><i class="fa-solid fa-user"></i> Full Name *</label>
+              <input type="text" id="join-name" class="form-control" maxlength="120" autocomplete="name" required />
+            </div>
+            <div class="form-group">
+              <label for="join-course"><i class="fa-solid fa-graduation-cap"></i> Course *</label>
+              <input type="text" id="join-course" class="form-control" maxlength="120" placeholder="e.g. B.Tech, BBA, B.Sc" required />
+            </div>
+            <div class="form-group">
+              <label for="join-spec"><i class="fa-solid fa-book"></i> Specialization *</label>
+              <input type="text" id="join-spec" class="form-control" maxlength="120" placeholder="e.g. Computer Science" required />
+            </div>
+            <div class="form-group">
+              <label for="join-year"><i class="fa-solid fa-calendar"></i> Year (Semester) *</label>
+              <select id="join-year" class="form-control" required>
+                <option value="">Select…</option>
+                <option>1st Year (Semester 1)</option><option>1st Year (Semester 2)</option>
+                <option>2nd Year (Semester 3)</option><option>2nd Year (Semester 4)</option>
+                <option>3rd Year (Semester 5)</option><option>3rd Year (Semester 6)</option>
+                <option>4th Year (Semester 7)</option><option>4th Year (Semester 8)</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label for="join-phone"><i class="fa-solid fa-phone"></i> Phone Number *</label>
+              <input type="tel" id="join-phone" class="form-control" placeholder="98765 43210" autocomplete="tel" required />
+            </div>
+            <div class="form-group">
+              <label for="join-email"><i class="fa-solid fa-envelope"></i> Email *</label>
+              <input type="email" id="join-email" class="form-control" maxlength="200" autocomplete="email" required />
+            </div>
+          </div>
+          <div class="form-group">
+            <label for="join-reason"><i class="fa-solid fa-comment-dots"></i> Why do you want to join NCC? *</label>
+            <textarea id="join-reason" class="form-control" rows="5" minlength="10" maxlength="1000" required></textarea>
+          </div>
+          <!-- honeypot: real people never see or fill this -->
+          <input type="text" id="join-website" tabindex="-1" autocomplete="off" aria-hidden="true" style="position: absolute; left: -9999px; height: 0; width: 0; opacity: 0;" />
+          <button type="submit" class="btn btn-primary"><i class="fa-solid fa-paper-plane"></i> Submit Application</button>
+        </form>
+      </div>
+    </section>
+  </main>
+
   <main id="view-profile" class="page-view" style="display: none;">
     <section class="section-py">
       <div class="container">
@@ -963,12 +1070,20 @@
                   <small id="prof-reg-pending" style="display: none; color: #b45309; font-weight: 600;"></small>
                 </div>
                 <div class="form-group">
-                  <label for="prof-email"><i class="fa-solid fa-envelope"></i> Email *</label>
-                  <input type="email" id="prof-email" class="form-control" required />
+                  <label for="prof-email"><i class="fa-solid fa-envelope"></i> Email</label>
+                  <div style="display: flex; gap: 0.5rem;">
+                    <input type="email" id="prof-email" class="form-control" disabled />
+                    <button type="button" class="btn btn-sm btn-outline-dark" onclick="app.openContactOtpModal('email')" style="white-space: nowrap;"><i class="fa-solid fa-pen"></i> Change</button>
+                  </div>
+                  <small style="color: var(--text-muted);">Changing it needs a one-time code (OTP).</small>
                 </div>
                 <div class="form-group">
                   <label for="prof-phone"><i class="fa-solid fa-phone"></i> Phone No.</label>
-                  <input type="tel" id="prof-phone" class="form-control" placeholder="+91 98765 43210" />
+                  <div style="display: flex; gap: 0.5rem;">
+                    <input type="tel" id="prof-phone" class="form-control" placeholder="Not added yet" disabled />
+                    <button type="button" class="btn btn-sm btn-outline-dark" id="prof-phone-btn" onclick="app.openContactOtpModal('phone')" style="white-space: nowrap;"><i class="fa-solid fa-plus"></i> Add</button>
+                  </div>
+                  <small style="color: var(--text-muted);">Adding or changing it needs an OTP sent by SMS.</small>
                 </div>
                 <div class="form-group">
                   <label for="prof-institution"><i class="fa-solid fa-building-columns"></i> School / Department</label>
@@ -1207,6 +1322,43 @@
   </div>
 
   <!-- Modal: Request Name / Regimental Number change -->
+  <!-- OTP modal: verify a new phone number / email -->
+  <div class="modal-overlay" id="modal-contact-otp">
+    <div class="modal-container" style="max-width: 460px;">
+      <div class="modal-header">
+        <h3 id="otp-title"><i class="fa-solid fa-shield-halved"></i> Verify</h3>
+        <button class="modal-close-btn" onclick="app.closeModal('modal-contact-otp')">&times;</button>
+      </div>
+      <div class="modal-body">
+        <div id="otp-step-1">
+          <p id="otp-help-1" style="font-size: 0.85rem; color: var(--text-muted); margin-bottom: 1rem;"></p>
+          <div class="form-group">
+            <label for="otp-value" id="otp-value-label">New value</label>
+            <input type="text" id="otp-value" class="form-control" maxlength="200" />
+          </div>
+          <button type="button" class="btn btn-primary" id="otp-send-btn" style="width: 100%;" onclick="app.sendContactOtp()">
+            <i class="fa-solid fa-paper-plane"></i> Send OTP
+          </button>
+        </div>
+        <div id="otp-step-2" style="display: none;">
+          <p id="otp-help-2" style="font-size: 0.85rem; color: var(--text-muted); margin-bottom: 1rem;"></p>
+          <div class="form-group">
+            <label for="otp-code">Enter the OTP</label>
+            <input type="text" id="otp-code" class="form-control" inputmode="numeric" autocomplete="one-time-code" maxlength="8" placeholder="······"
+                   style="letter-spacing: 0.45em; text-align: center; font-size: 1.4rem; font-weight: 700;" />
+          </div>
+          <button type="button" class="btn btn-primary" id="otp-verify-btn" style="width: 100%;" onclick="app.verifyContactOtp()">
+            <i class="fa-solid fa-check-double"></i> Verify &amp; Save
+          </button>
+          <div style="display: flex; justify-content: space-between; margin-top: 0.9rem; gap: 0.5rem; flex-wrap: wrap;">
+            <button type="button" class="btn btn-sm btn-outline-dark" id="otp-resend-btn" onclick="app.sendContactOtp(true)">Resend OTP</button>
+            <button type="button" class="btn btn-sm btn-outline-dark" onclick="app.otpBack()">Use a different value</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
   <div class="modal-overlay" id="modal-change-request">
     <div class="modal-container" style="max-width: 480px;">
       <div class="modal-header">
