@@ -7,6 +7,6 @@
 //      service_role key here.)
 // ---------------------------------------------------------------
 window.NCC_CONFIG = {
-  SUPABASE_URL: "MY ANON URL",
-  SUPABASE_ANON_KEY: "MY ANON KEY"
+  SUPABASE_URL: "https://esidkotxytsyqwwwzati.supabase.co",
+  SUPABASE_ANON_KEY: "sb_publishable_h8D3-epzFRyc2hA3sIMoKw_OncEj-GY"
 };
