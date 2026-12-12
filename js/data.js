@@ -16,13 +16,13 @@ window.STATIC_DATA = {
     "unitLocation": "Chanakya University Campus, Devanahalli, Bengaluru"
   },
   "campsList": [
-    "Republic Day Camp (RDC) - New Delhi",
-    "All India Nau Sainik Camp (NSC) - INS Chilka",
-    "Combined Annual Training Camp (CATC) - Bengaluru",
-    "Sailing Expedition & Whaler Pulling - Chilka",
-    "Sea Training Deployment - INS Mumbai",
-    "All India Yachting Regatta - INS Mandovi",
-    "Ek Bharat Shreshtha Bharat (EBSB) Camp - Goa",
+    "Republic Day Camp (RDC)",
+    "All India Nau Sainik Camp (NSC)",
+    "Combined Annual Training Camp (CATC)",
+    "Sailing Expedition & Whaler Pulling",
+    "Sea Training Deployment",
+    "All India Yachting Regatta",
+    "Ek Bharat Shreshtha Bharat (EBSB) Camp",
     "Coastal Trekking & Disaster Management Camp"
   ],
   "awardsList": [
