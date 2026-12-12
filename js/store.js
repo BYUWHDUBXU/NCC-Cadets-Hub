@@ -102,7 +102,9 @@ class Store {
       activityLogs: [],
       achievements: [],
       changeRequests: [],
-      paradeDates: []
+      paradeDates: [],
+      joinApplications: [],
+      settings: { joinOpen: false }
     };
   }
 
@@ -213,10 +215,12 @@ class Store {
     q.push(user ? this.sb.from("achievements").select("*").order("created_at", { ascending: false }) : Promise.resolve({ data: [] }));
     q.push(user ? this.sb.from("profile_change_requests").select("*").order("created_at", { ascending: false }) : Promise.resolve({ data: [] }));
     q.push(user ? this.sb.rpc("parade_dates") : Promise.resolve({ data: [] }));
+    q.push(this.sb.from("site_settings").select("*"));
+    q.push(isAdmin ? this.sb.from("join_applications").select("*").order("created_at", { ascending: false }) : Promise.resolve({ data: [] }));
 
-    const [people, gallery, camps, reports, attendance, logs, achv, changes, parade] = await Promise.all(q);
+    const [people, gallery, camps, reports, attendance, logs, achv, changes, parade, settings, joins] = await Promise.all(q);
     [people, gallery, camps, reports, attendance, logs].forEach(r => { if (r.error) throw r.error; });
-    [achv, changes, parade].forEach(r => { if (r.error) console.warn("Optional data not loaded (re-run supabase/schema.sql):", r.error.message); });
+    [achv, changes, parade, settings, joins].forEach(r => { if (r.error) console.warn("Optional data not loaded (re-run supabase/schema.sql):", r.error.message); });
 
     const d = this.data;
 
@@ -298,6 +302,23 @@ class Store {
       newValue: esc(r.new_value),
       status: r.status,
       adminRemarks: esc(r.admin_remarks || ""),
+      createdAt: (r.created_at || "").slice(0, 10)
+    }));
+
+    // Join NCC switch + applications (applications are readable by the Officer only)
+    d.settings = {
+      joinOpen: ((settings && settings.data) || []).some(r => r.key === "join_open" && r.value === "true")
+    };
+    d.joinApplications = ((joins && joins.data) || []).map(r => ({
+      id: r.id,
+      name: esc(r.name),
+      course: esc(r.course),
+      specialization: esc(r.specialization),
+      yearSemester: esc(r.year_semester),
+      phone: esc(r.phone),
+      email: esc(r.email),
+      reason: esc(r.reason),
+      status: r.status,
       createdAt: (r.created_at || "").slice(0, 10)
     }));
 
@@ -405,7 +426,7 @@ class Store {
       timer = setTimeout(() => this.refresh(), 500);
     };
     let ch = this.sb.channel("ncc-hub");
-    ["profiles", "camps", "reports", "gallery_photos", "attendance", "activity_logs", "achievements", "profile_change_requests"].forEach(table => {
+    ["profiles", "camps", "reports", "gallery_photos", "attendance", "activity_logs", "achievements", "profile_change_requests", "site_settings", "join_applications"].forEach(table => {
       ch = ch.on("postgres_changes", { event: "*", schema: "public", table }, bump);
     });
     this._channel = ch.subscribe();
@@ -597,21 +618,10 @@ class Store {
     } catch (e) {
       return { success: false, message: "Could not upload photo: " + (e.message || e) };
     }
-    if (updates.phone !== undefined) patch.phone = unesc(updates.phone);
     if (updates.institution !== undefined) patch.institution = unesc(updates.institution);
     if (updates.division !== undefined && u.role !== "admin") patch.division = unesc(updates.division);
     if (updates.bloodGroup !== undefined) patch.blood_group = unesc(updates.bloodGroup);
     if (updates.bio !== undefined) patch.bio = unesc(updates.bio);
-
-    let emailPending = false;
-    if (updates.email !== undefined && updates.email.trim().toLowerCase() !== unesc(u.email).toLowerCase()) {
-      const { error } = await this.sb.auth.updateUser(
-        { email: updates.email.trim() },
-        { emailRedirectTo: window.location.origin + window.location.pathname }
-      );
-      if (error) return { success: false, message: error.message };
-      emailPending = true; // Supabase emails a confirmation link; profile email syncs once confirmed
-    }
 
     if (Object.keys(patch).length) {
       const { error } = await this.sb.from("profiles").update(patch).eq("id", u.id);
@@ -626,7 +636,96 @@ class Store {
       });
     }
     await this.refresh();
-    return { success: true, user: this.currentUser, emailPending };
+    return { success: true, user: this.currentUser };
+  }
+
+  // ------------------------------------------------------------------
+  // Phone / email changes — always verified with a one-time code (OTP)
+  //  * phone: SMS code (needs an SMS provider in Supabase -> Authentication -> Providers -> Phone)
+  //  * email: 6-digit code emailed to the NEW address (edit the "Change Email Address" email
+  //    template to show {{ .Token }} and switch off "Secure email change" — see README)
+  // ------------------------------------------------------------------
+  async requestContactOtp(kind, value) {
+    if (!this.currentUser) return { success: false, message: "Please sign in first." };
+    const { error } = kind === "phone"
+      ? await this.sb.auth.updateUser({ phone: value })
+      : await this.sb.auth.updateUser({ email: value });
+    if (error) return { success: false, message: error.message };
+    return { success: true };
+  }
+
+  async verifyContactOtp(kind, value, token) {
+    const u = this.currentUser;
+    if (!u) return { success: false, message: "Please sign in first." };
+    const { error } = kind === "phone"
+      ? await this.sb.auth.verifyOtp({ phone: value, token, type: "phone_change" })
+      : await this.sb.auth.verifyOtp({ email: value, token, type: "email_change" });
+    if (error) return { success: false, message: error.message };
+    if (u.role !== "admin") {
+      await this.logCadetActivity({
+        cadetName: u.name, regimentalNo: u.regimentalNo, type: "Profile Updated",
+        title: kind === "phone" ? "Phone number verified & updated" : "Email verified & updated",
+        details: "Changed using a one-time password (OTP).", campName: ""
+      });
+    }
+    await this.refresh();
+    return { success: true, user: this.currentUser };
+  }
+
+  // ------------------------------------------------------------------
+  // Join NCC (public application form, Officer switch)
+  // ------------------------------------------------------------------
+  async setJoinOpen(open) {
+    const denied = this.requireAdmin("Only the Officer can open or close applications.");
+    if (denied) return denied;
+    const { error } = await this.sb.from("site_settings")
+      .upsert({ key: "join_open", value: open ? "true" : "false", updated_at: new Date().toISOString() }, { onConflict: "key" });
+    if (error) return { success: false, message: error.message };
+    this.data.settings.joinOpen = open;
+    this.logCadetActivity({
+      cadetName: this.currentUser.name, regimentalNo: this.currentUser.regimentalNo, type: "Recruitment Switched",
+      title: open ? "Join NCC applications opened" : "Join NCC applications closed",
+      details: `Switched ${open ? "ON" : "OFF"} by ${this.currentUser.name}.`, campName: ""
+    });
+    return { success: true };
+  }
+
+  async submitJoinApplication(f) {
+    if (!this.configured) return { success: false, message: "Supabase is not configured (see js/config.js)." };
+    const row = {
+      name: unesc(f.name).trim(),
+      course: unesc(f.course).trim(),
+      specialization: unesc(f.specialization).trim(),
+      year_semester: unesc(f.yearSemester).trim(),
+      phone: unesc(f.phone).trim(),
+      email: unesc(f.email).trim(),
+      reason: unesc(f.reason).trim()
+    };
+    const { error } = await this.sb.from("join_applications").insert(row);
+    if (error) {
+      if (error.code === "23505") return { success: false, message: "An application with this email has already been received." };
+      if (error.code === "42501") return { success: false, message: "Applications are currently closed." };
+      return { success: false, message: error.message };
+    }
+    return { success: true };
+  }
+
+  setJoinApplicationStatus(id, status) {
+    const denied = this.requireAdmin("Only the Officer can update applications.");
+    if (denied) return denied;
+    const a = (this.data.joinApplications || []).find(x => x.id === id);
+    if (!a) return { success: false, message: "Application not found." };
+    a.status = status;
+    this.push("Updating application", () => this.sb.from("join_applications").update({ status }).eq("id", id));
+    return { success: true };
+  }
+
+  deleteJoinApplication(id) {
+    const denied = this.requireAdmin("Only the Officer can delete applications.");
+    if (denied) return denied;
+    this.data.joinApplications = (this.data.joinApplications || []).filter(x => x.id !== id);
+    this.push("Deleting application", () => this.sb.from("join_applications").delete().eq("id", id));
+    return { success: true };
   }
 
   // ------------------------------------------------------------------
@@ -882,6 +981,15 @@ class Store {
   // ------------------------------------------------------------------
   // Officer: cadet management
   // ------------------------------------------------------------------
+  // Officer: private account details of one cadet (last login, verified email/phone, counts, recent activity)
+  async getCadetAdminDetails(regimentalNo) {
+    const denied = this.requireAdmin("Only the Officer can view full cadet details.");
+    if (denied) return denied;
+    const { data, error } = await this.sb.rpc("admin_cadet_details", { p_reg: unesc(regimentalNo) });
+    if (error) return { success: false, message: error.message };
+    return { success: true, details: data };
+  }
+
   // Officer sets a cadet's Year in NCC (1st, 2nd or 3rd year only)
   setCadetYear(regimentalNo, year) {
     const denied = this.requireAdmin("Only Officer Admin can change the Year in NCC.");
